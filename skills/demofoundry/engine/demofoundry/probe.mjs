@@ -1,0 +1,134 @@
+/* Read an episode's compositions in headless Chrome for `demofoundry audit`.
+ *
+ * Takes a JSON job on stdin, prints {motion: [[t0, t1], …], hits: [{t, a, b, area}, …], subjects: [{t, ids, size, off}, …]}
+ * in episode time.
+ * Needs PUPPETEER_MODULE and CHROME_BIN. Each composition mounts on its own page and is seeked by its
+ * own timeline: bounding boxes are what is projected on screen, tween spans are what GSAP really runs.
+ */
+import fs from 'node:fs';
+import {createRequire} from 'node:module';
+
+const job = JSON.parse(fs.readFileSync(0, 'utf8'));
+const {rules, step, canvas: [W, H]} = job;
+const puppeteer = createRequire(import.meta.url)(process.env.PUPPETEER_MODULE);
+
+const within = (list, t) => (list || []).some(([a, b]) => t >= a && t <= b);
+const subjectsAt = t => new Set((rules.subjects || []).filter(([a, b]) => t >= a && t <= b).flatMap(s => s[2]));
+const peripheral = new Set(rules.peripheral || []);
+const allowed = (a, b) => (rules.allow || []).some(([x, y]) => (x === a || x === '*') && (y === b || y === '*') || (x === b || x === '*') && (y === a || y === '*'));
+const minArea = rules.min_area ?? 300;
+
+function collide(boxes, t) {
+  const subject = subjectsAt(t), out = [];
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const A = boxes[i], B = boxes[j];
+    if (A.id === B.id || allowed(A.cat, B.cat)) continue;
+    const node = A.cat === 'node' ? A : B.cat === 'node' ? B : null, other = node === A ? B : A;
+    if (node && other.cat !== 'node' && peripheral.has(other.cat) && !subject.has(node.id)) continue;
+    const w = Math.min(A.box[2], B.box[2]) - Math.max(A.box[0], B.box[0]);
+    const h = Math.min(A.box[3], B.box[3]) - Math.max(A.box[1], B.box[1]);
+    if (w > 0 && h > 0 && w * h >= minArea) out.push({t: Math.round(t * 100) / 100, a: `${A.cat}:${A.id}`, b: `${B.cat}:${B.id}`, area: Math.round(w * h)});
+  }
+  return out;
+}
+
+const browser = await puppeteer.launch({executablePath: process.env.CHROME_BIN, headless: true, args: ['--no-sandbox']});
+const motion = [], hits = [], subjects = [];
+for (const scene of job.scenes) {
+  const page = await browser.newPage();
+  await page.setViewport({width: W, height: H});
+  await page.goto(new URL(scene.src, job.base).href, {waitUntil: 'domcontentloaded'});
+  // HyperFrames resolves a composition's paths from the project root, not from the file's folder.
+  const broken = await page.evaluate(async base => {
+    const b = document.createElement('base');
+    b.href = base;
+    document.head.prepend(b);
+    const loads = [...document.querySelectorAll('link[rel=stylesheet]')].map(old => new Promise(done => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = new URL(old.getAttribute('href'), base).href;
+      link.onload = () => done(null);
+      link.onerror = () => done(old.getAttribute('href'));
+      old.replaceWith(link);
+    }));
+    return (await Promise.all(loads)).filter(Boolean);
+  }, job.base);
+  if (broken.length) {                          // boxes measured without the kit's CSS would be wrong
+    console.error(`${scene.src}: stylesheet did not load: ${broken.join(', ')}`);
+    process.exit(3);
+  }
+  await page.addScriptTag({url: job.gsap});
+  const {duration, spans} = await page.evaluate(id => {
+    window.__timelines = {};
+    const frag = document.querySelector('template').content.cloneNode(true);
+    const scripts = [...frag.querySelectorAll('script')];
+    scripts.forEach(s => s.remove());
+    document.body.style.margin = 0;
+    document.body.appendChild(frag);
+    for (const m of document.querySelectorAll('video,audio')) { m.removeAttribute('src'); m.load?.(); }
+    scripts.forEach(s => new Function(s.textContent)());
+    const tl = window.__timelines[id], spans = [];
+    const walk = (parent, base) => {
+      for (const c of parent.getChildren(false, true, true)) {
+        const start = base + c.startTime();
+        if (c.getChildren) walk(c, start);
+        else spans.push([start, start + c.totalDuration()]);
+      }
+    };
+    walk(tl, 0);
+    for (const v of document.querySelectorAll('video[data-start][data-duration]')) {
+      const s = Number(v.dataset.start);
+      spans.push([s, s + Number(v.dataset.duration)]);
+    }
+    return {duration: tl.duration(), spans};
+  }, scene.id);
+  for (const [a, b] of spans) motion.push([scene.start + a, scene.start + Math.max(b, a + .3)]);
+  await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map(i => i.complete || new Promise(r => { i.onload = i.onerror = r; }))]));
+  const measure = Object.keys(rules.categories).length || (rules.subjects || []).length;
+  if (measure) for (let i = 0; i * step <= duration + 1e-6; i++) {
+    const local = i * step, t = scene.start + local;
+    if (within(rules.skip, t)) continue;
+    const boxes = await page.evaluate(({local, id, cats, W, H}) => {
+      window.__timelines[id].seek(local, false);
+      const seen = el => {
+        let o = 1;
+        for (let n = el; n instanceof Element; n = n.parentElement) {
+          const s = getComputedStyle(n);
+          if (s.display === 'none' || s.visibility === 'hidden') return 0;
+          o *= Number(s.opacity);
+        }
+        return o;
+      };
+      const out = [];
+      for (const [cat, sels] of Object.entries(cats)) for (const sel of sels) for (const el of document.querySelectorAll(sel)) {
+        if (seen(el) < .2) continue;
+        const r = el.getBoundingClientRect();
+        const x0 = Math.max(0, r.left), y0 = Math.max(0, r.top), x1 = Math.min(W, r.right), y1 = Math.min(H, r.bottom);
+        if (x1 - x0 < 4 || y1 - y0 < 4) continue;
+        out.push({cat, id: el.id || el.closest('[id]')?.id || sel, box: [x0, y0, x1, y1]});
+      }
+      return out;
+    }, {local, id: scene.id, cats: rules.categories, W, H});
+    if (!within(rules.static_hide, t)) for (const [cat, list] of Object.entries(rules.static || {})) for (const [x, y, w, h] of list) boxes.push({cat, id: 'static', box: [x, y, x + w, y + h]});
+    hits.push(...collide(boxes, t));
+    const ids = [...subjectsAt(t)];
+    if (ids.length) {
+      const box = await page.evaluate(ids => {
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const id of ids) {
+          const el = document.getElementById(id);
+          if (!el) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1) continue;
+          x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom);
+        }
+        return x0 === Infinity ? null : [x0, y0, x1, y1];
+      }, ids);
+      if (box) subjects.push({t: Math.round(t * 100) / 100, ids, size: Math.max((box[2] - box[0]) / W, (box[3] - box[1]) / H),
+                                off: [Math.round((box[0] + box[2]) / 2 - W * 0.5), Math.round((box[1] + box[3]) / 2 - H * 0.47)]});   // from the optical centre
+    }
+  }
+  await page.close();
+}
+await browser.close();
+console.log(JSON.stringify({motion, hits, subjects}));

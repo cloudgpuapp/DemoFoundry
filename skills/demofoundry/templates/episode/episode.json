@@ -1,0 +1,11 @@
+{
+  "mode": "{{MODE}}",
+  "stage": "script",
+  "checkpoints": {
+    "script": "pending",
+    "voice": "pending",
+    "look": "pending",
+    "acceptance": "pending"
+  },
+  "failure": null
+}

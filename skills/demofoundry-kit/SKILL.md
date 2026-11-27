@@ -1,0 +1,47 @@
+---
+name: demofoundry-kit
+description: Understand a product and rebuild its UI as reusable, QC-proven code components for DemoFoundry. Asks for sources (recordings, screenshots, Figma, source, a URL) and capabilities, writes the product's selling points, rebuilds components and designs the series every film shares. Use when the product is not understood yet, when the user asks what films to make or names a new feature, when an episode needs a component the kit lacks, when the user says "rebuild this UI", "the UI looks wrong", "it doesn't match the product", "match this screenshot", or gives a Figma link, recording or screenshot of the product, even if they only say "make it look closer". Not for designing new UI, and not for choreographing an episode (demofoundry-episode).
+license: Apache-2.0
+---
+
+# DemoFoundry · Kit
+
+The kit is everything about one product that its films share, in `demofoundry/kit/`. Built once, it grows by episode: rebuild only what the current episode uses. The worked example is `<skills>/demofoundry/examples/orchard/demofoundry/kit/`.
+
+**Understanding** (`PRODUCT.md`) says who uses the product, what for, and its **selling points**: each one a problem, the path through the UI that solves it, what comes out and what the user does with it next. Every episode is one selling point. Nothing else in the kit is started before this file exists.
+
+**Components** (`ui.py`, `css/`) return markup, and **geometry functions** return world boxes for every part a film points at, frames or moves (`card_rect`, `col_rect`, `palette_h` in Orchard). The film never measures a screenshot. Build the main window from separate parts (frame, sidebar, top bar, each column) so it can come apart in depth. Put the product's tokens and font on a scope class (`.or-ui`) that anything drawn outside the window also carries.
+
+**The series** (`series.py`) holds what every film of the product shares: `look.Look` and `lens.Frame` rules, the demo data (the board), named shots used by every film, `opening(...)`, `closing(...)` and `write(...)`. Design it on the first episode, at the `look` checkpoint; after that episodes reuse it unchanged. Changing it changes every film: say so and regenerate them.
+
+`df` below means `uv run --locked --project <skills>/demofoundry/engine demofoundry`, where `<skills>` is `.claude/skills` or `.agents/skills`.
+
+## Understand
+
+Before any component or script: `df status` says whether `kit/PRODUCT.md` exists. If not, or if it lacks the selling point at hand, read [product.md](references/product.md), look at what is in reach, ask for sources and capabilities (or collect them: [capture.md](references/capture.md)), and write or update `PRODUCT.md`. In review mode the user agrees the selling points and their order before an episode starts.
+
+## Build
+
+1. **List what is needed.** From the selling point's path in `PRODUCT.md` and the episode's `SCRIPT.md`, list components and states. `df kit check <libs>` shows what is missing or failing.
+2. **Collect evidence.** Best first: product source or Figma, then screenshots, then recording. How to get each, including from a browser, a desktop app or the product's repo, and what you may collect without asking: [capture.md](references/capture.md). Where it goes and which source governs what: [evidence.md](references/evidence.md). Figma values: [figma.md](references/figma.md).
+3. **Start a library.** `df kit new <lib>`. One library per product area.
+4. **Build.** Normalise into CSS and `ui.py`, with anchors and depth. Read [components.md](references/components.md).
+5. **Prove.** `df kit proof <lib>`, serve with `df serve`, and check the way the evidence demands. Read [qc.md](references/qc.md). Screenshot measuring: read [measurement.md](references/measurement.md) first.
+6. **Record.** `df kit record <lib> --evidence ... --qc ... --precision ...`, then update `kit/README.md`.
+
+## Hard rules
+
+- Rebuild only what evidence shows. Spoken description is not evidence: ask for a recording or screenshot.
+- When sources disagree, recordings govern behaviour and text; Figma and source govern colours and sizes. Compressed video shifts colour, so never sample it.
+- Components describe how things look: no position, no timing, no animation start state.
+- Never bring product JS. State is a class set by the timeline.
+- QC failure stops the work, in both modes. Report it. Never tune a mismatch until it passes, and keep contradictions as visible failures.
+- Do not claim precision you lack. A recording alone proves behaviour, not sizes.
+- A passing table is not the end: show the gallery to the user and ask what the parts are and when they appear. In auto mode list those questions in your report.
+- Opening, closing and cover belong to this product and live here (`series.py`, `kit/cover/`). Never copy Orchard's: it shows the structure, not a look to reuse.
+
+## Ask
+
+- What something is: a separate element or a state, when it appears.
+- Two measurements contradict and nothing can settle it.
+- The user wants to depart from the product: check for a measuring mistake first, then mark it as a deliberate departure in the CSS.

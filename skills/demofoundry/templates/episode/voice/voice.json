@@ -1,0 +1,11 @@
+{
+ "engine": "kokoro",
+ "voice_id": "",
+ "voice_name": "",
+ "speed": 1.0,
+ "dash_pause_ms": 200,
+ "end_hold": 1.5,
+ "aliases": {},
+ "paragraphs": {},
+ "clips": []
+}

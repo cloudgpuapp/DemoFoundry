@@ -1,0 +1,5 @@
+/* {{PRODUCT}} tokens: the only source of colours. Every value names where it was sampled. */
+:root {
+  --{{PREFIX}}-u: 1;
+  --{{PREFIX}}-font: sans-serif;
+}

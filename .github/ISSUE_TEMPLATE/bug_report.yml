@@ -1,0 +1,41 @@
+name: Bug report
+description: Something in DemoFoundry broke or did the wrong thing
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you asked the agent for, what it did, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: The command that failed (for example `df check episodes/01-intro`), or the request you gave the agent. Attach the error output.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `df doctor`
+      description: |
+        Run this in your product repo (use `.agents/skills` instead of `.claude/skills` if that is where the skills are):
+
+        uv run --locked --project .claude/skills/demofoundry/engine demofoundry doctor
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options: [Claude Code, Codex, Other]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: DemoFoundry version
+      description: The tag or commit you installed, from `skills-lock.json`.

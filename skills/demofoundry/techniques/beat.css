@@ -1,0 +1,35 @@
+/* Beat harness chrome. Never ships — it only wraps variants for review. */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #0b0b0e; color: #e8e8ef;
+  font: 13px/1.5 -apple-system, "SF Pro Text", "PingFang SC", sans-serif; }
+
+#beat-head { padding: 14px 18px 0; display: flex; align-items: baseline; gap: 12px; }
+#beat-head h1 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: .01em; }
+#beat-head span { color: #7d7d8c; font-size: 12px; }
+
+#beat-grid { display: grid; gap: 12px; padding: 14px 18px 96px; }
+
+.beat-cell { position: relative; background: #000; border: 1px solid #26262e;
+  border-radius: 10px; overflow: hidden; cursor: zoom-in; }
+.beat-cell.solo { cursor: zoom-out; border-color: #7c3aed; }
+.beat-viewport { position: relative; overflow: hidden; }
+.beat-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+  transform-origin: 0 0; background: #09090b; }
+
+.beat-label { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
+  padding: 7px 10px; background: linear-gradient(transparent, rgba(0,0,0,.86) 40%);
+  display: flex; align-items: baseline; gap: 10px; pointer-events: none; }
+.beat-label b { font-size: 12px; font-weight: 650; color: #fff; }
+.beat-label code { font-size: 11px; color: #a5a5b8; font-family: ui-monospace, SFMono-Regular, monospace; }
+
+#beat-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  display: flex; align-items: center; gap: 14px; padding: 12px 18px;
+  background: rgba(14,14,18,.96); border-top: 1px solid #26262e;
+  backdrop-filter: blur(12px); }
+#beat-bar button, #beat-bar select { background: #1d1d24; color: #e8e8ef;
+  border: 1px solid #34343e; border-radius: 7px; padding: 6px 12px; font: inherit; cursor: pointer; }
+#beat-bar button:hover { border-color: #7c3aed; }
+#beat-scrub { flex: 1; accent-color: #8b5cf6; }
+#beat-time { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px;
+  color: #a5a5b8; min-width: 116px; text-align: right; }
+#beat-hint { color: #5f5f6d; font-size: 11px; }

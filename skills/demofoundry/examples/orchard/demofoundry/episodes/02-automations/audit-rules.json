@@ -1,0 +1,103 @@
+{
+  "holds": [
+    [
+      8.5,
+      10.5,
+      "the rule chip reads: 'Ask a reviewer, every time'"
+    ],
+    [
+      17.0,
+      20.5,
+      "the whole rule reads once it is complete, then it is saved"
+    ],
+    [
+      23.5,
+      27.5,
+      "'Automation ran' reads; the assignee change and the toast follow on their words"
+    ],
+    [
+      27.5,
+      31.5,
+      "the result and the recall badge hold a second, then the pull-back starts (series closing)"
+    ]
+  ],
+  "categories": {
+    "node": [
+      ".or-card:not(#hot2)"
+    ],
+    "sheet": [
+      ".or-auto"
+    ],
+    "toast": [
+      "#toast"
+    ],
+    "badge": [
+      ".es-wait",
+      ".or-badge"
+    ],
+    "after": [
+      "#hot2"
+    ]
+  },
+  "allow": [
+    [
+      "node",
+      "sheet"
+    ],
+    [
+      "node",
+      "badge"
+    ],
+    [
+      "node",
+      "after"
+    ],
+    [
+      "after",
+      "badge"
+    ]
+  ],
+  "skip": [
+    [
+      0,
+      3.5,
+      "opening: the board assembles in 3D"
+    ],
+    [
+      31.0,
+      36.5,
+      "closing pull-back in 3D"
+    ],
+    [
+      20.9,
+      22.1,
+      "the held card is lifted in 3D above the cards it passes"
+    ]
+  ],
+  "peripheral": [],
+  "subjects": [
+    [
+      13.6,
+      19.9,
+      [
+        "au"
+      ]
+    ],
+    [
+      21.2,
+      30.2,
+      [
+        "w-colbg1",
+        "w-colbg2"
+      ]
+    ]
+  ],
+  "min_area": 300,
+  "off_centre": [
+    [
+      21.2,
+      30.2,
+      "the shot leaves the bottom band free for the toast (series above_toast area)"
+    ]
+  ]
+}

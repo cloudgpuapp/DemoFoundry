@@ -1,0 +1,13 @@
+# Copied from the kit on every generate
+episodes/*/assets/kit/
+# Voice takes, render output and render scratch space
+voice/_takes/
+episodes/*/voice/_takes/
+renders/
+episodes/*/renders/
+episodes/*/_build/runtime-state/
+# Fonts that may not be redistributed go here too (see kit/README.md)
+episodes/*/publish/*.mp4
+episodes/*/publish/*.gif
+episodes/*/.hyperframes/
+__pycache__/

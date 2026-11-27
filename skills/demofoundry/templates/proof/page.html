@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>__LIB__ · proof</title>
+<!-- Fill in CONFIG and SPECS; leave the rest. Markup comes from ui.py through <lib>.gen.py. -->
+<script>
+/* ============ CONFIG ============ */
+var LIB_DIR  = '__LIB_DIR__';          // kit folder, relative to this page
+var LIB_FILES= __LIB_FILES__;          // in import order, without .css
+var ROOT_SEL = '__ROOT_SEL__';         // component root selector
+var LIB_JS   = __LIB_JS__;             // component scripts, if any
+/* ================================ */
+/* Link each file with a timestamp instead of @import: an imported sheet stays in browser
+   memory across navigation, even with no-store, so edited CSS would still "pass". */
+(function(){var v=Date.now();
+  LIB_FILES.forEach(function(f){document.write('<link rel="stylesheet" href="'+LIB_DIR+f+'.css?v='+v+'">');});
+  LIB_JS.forEach(function(f){document.write('<script src="'+LIB_DIR+f+'?v='+v+'"><\/script>');});
+})();
+</script>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#0b0b0e;color:#e8e8ef}
+  body{font:13px/1.55 -apple-system,"SF Pro Text",sans-serif}   /* not on html: product CSS in rem must see 16px */
+  header{padding:20px 24px 6px}
+  header h1{margin:0 0 4px;font-size:15px}
+  header p{margin:0;color:#7d7d8c;font-size:12px;max-width:760px}
+
+  .spec{margin:22px 24px 0;border:1px solid #26262e;border-radius:12px;overflow:hidden}
+  .spec>h2{margin:0;padding:11px 16px;font-size:13px;font-weight:650;background:#141419;
+    border-bottom:1px solid #26262e;display:flex;align-items:center;gap:12px}
+  .spec>h2 em{font-style:normal;color:#6f6f7d;font-weight:400;font-size:11.5px}
+  .spec>h2 .modes{margin-left:auto;display:flex;gap:6px}
+  .spec>h2 button{background:#1d1d24;color:#c9c9d6;border:1px solid #34343e;border-radius:6px;
+    padding:4px 10px;font:inherit;font-size:11.5px;cursor:pointer}
+  .spec>h2 button.on{background:#7c3aed;border-color:#7c3aed;color:#fff}
+
+  .pair{display:flex;gap:0;background:#09090b}
+  .pane{flex:1;min-width:0;padding:18px;display:flex;flex-direction:column;align-items:center;gap:9px}
+  .pane+.pane{border-left:1px solid #1d1d24}
+  .pane>span{font-size:11px;color:#6f6f7d;letter-spacing:.04em}
+  .pane img{display:block;image-rendering:auto}
+
+  /* overlay and diff: two absolutely aligned layers */
+  .stack{position:relative}
+  .stack>*{display:block}
+  .stack .live{position:absolute;left:0;top:0;transform-origin:0 0}
+  .spec[data-mode="overlay"] .live{opacity:.5}
+  .spec[data-mode="diff"]    .live{mix-blend-mode:difference}
+  .spec[data-mode="side"] .live{display:none}          /* side by side already shows it on the right */
+
+  /* Component roots are usually absolutely positioned and need a positioned ancestor. */
+  .stack, .solo{position:relative}
+  .solo{overflow:visible}
+  .pane{overflow:auto}
+
+  .tune{display:flex;gap:14px;align-items:center;padding:9px 16px;background:#101015;
+    border-top:1px solid #1d1d24;font-size:11.5px;color:#7d7d8c}
+  .tune input[type=range]{accent-color:#8b5cf6;width:150px}
+  .tune code{font-family:ui-monospace,SFMono-Regular,monospace;color:#a5a5b8}
+  .metrics{padding:0;background:#0e0e12;border-top:1px solid #1d1d24}
+  .metrics table{width:100%;border-collapse:collapse;font-size:11.5px;
+    font-family:ui-monospace,SFMono-Regular,monospace}
+  .metrics caption{text-align:left;padding:9px 16px;color:#7d7d8c;font-family:inherit;font-size:11.5px}
+  .metrics caption .good{color:#4ade80}.metrics caption .bad{color:#f87171}
+  .metrics th{text-align:right;color:#5f5f6d;font-weight:400;padding:3px 16px}
+  .metrics th:first-child{text-align:left}
+  .metrics td{text-align:right;padding:2.5px 16px;color:#c9c9d6}
+  .metrics td:first-child{text-align:left;color:#9a9aa8}
+  .metrics tr.pass td:last-child{color:#4ade80}
+  .metrics tr.fail td{background:#2a1518}
+  .metrics tr.fail td:last-child{color:#f87171;font-weight:700}
+  .note{padding:10px 16px;background:#12100c;border-top:1px solid #2a2418;
+    color:#c8b184;font-size:11.5px}
+  .note b{color:#e8c98a}
+</style>
+</head>
+<body>
+<header>
+  <h1>__LIB__ · proof</h1>
+  <p>Left: the product evidence (2x, shown at logical size). Right: the rebuilt component.
+     In <b>diff</b> mode darker is closer, and whatever lights up is wrong. Align with the sliders first.
+     Add <code>?only=&lt;id&gt;</code> for one specimen. After a CSS change run <code>recheck()</code> in the console.</p>
+</header>
+<div id="sheet"></div>
+
+<script>
+/* ============ SPECS: one specimen = one reference image + live markup + measured table ============
+ * Fields:
+ *   id, title      name; ?only=<id> shows it alone
+ *   ref, rw, rh    reference PNG path and its pixel size (2x; shown at 50%)
+ *   x, y, s        initial alignment in the reference. refprofile's card.x_in_image / y_in_image
+ *                  are already logical px; do not halve them again
+ *   note           known problems and unmeasured items, stated plainly
+ *   metrics        [name, reference, (node, scope) => measured]  tolerance ±0.3 logical px
+ *   knobs          solver knobs, see solve(); order: font size → letter spacing → position
+ *   html(u)        component markup; take it from MARKUP, which comes from ui.py
+ * Helpers: R(scope,sel) box | INK(scope,sel,txt) text ink | INKW set width | STEM sub-pixel stem
+ *          WRAP(scope,sel,expectedLines) line breaks | ANCHOR(scope,sel) centre, compared with ANCHORS
+ */
+var MARKUP = __MARKUP__;      // {specimen id: html} from ui.py
+var ANCHORS = __ANCHORS__;    // {name: [x, y]} from ui.py
+var SPECS = [
+/* Example:
+{
+  id:'card', title:'Card · default',
+  ref:'../evidence/card/screenshots/default.png', rw:1174, rh:734,
+  note:'',
+  w:491, h:276, x:43, y:59, s:1,
+  metrics:[
+    ['card width', 491.18, (n,q)=>n.getBoundingClientRect().width],
+    ['title ink height', 17.21, (n,q)=>INK(q,'.x-title','Title text').capH],
+    ['button anchor x', ANCHORS.button[0], (n,q)=>ANCHOR(q,'#c-button').x],
+  ],
+  knobs:[
+    {label:'title ink height', sel:'.x-title', prop:'font-size', target:17.21, x0:16, x1:20,
+      get:(n,q)=>INK(q,'.x-title','Title text').capH},
+    {label:'title stem', sel:'.x-title', prop:'font-weight', unit:'', target:2.06,
+      list:[300,350,400,450,500], get:(n,q)=>STEM(q,'.x-title','Title text')},
+  ],
+  html:function(u){ return MARKUP.card; }
+},
+*/
+];
+
+
+var __c=document.createElement('canvas').getContext('2d');
+/* Stem width catches a wrong font weight. Renders at 2x with the threshold and run-length
+   logic used on the images, so both sides measure the same way. */
+var __sc=(function(){const cv=document.createElement('canvas');cv.width=1800;cv.height=140;
+  return cv.getContext('2d',{willReadFrequently:true});})();
+function STEM(scope,sel,txt){
+  const e=scope.querySelector(sel), cs=getComputedStyle(e);
+  const size=parseFloat(cs.fontSize), cvs=__sc.canvas, TH=134.3;
+  __sc.fillStyle='#18181f'; __sc.fillRect(0,0,cvs.width,cvs.height);
+  __sc.fillStyle='#f3f4f7'; __sc.font=cs.fontWeight+' '+(size*2)+'px '+cs.fontFamily;
+  __sc.textBaseline='middle'; __sc.fillText(txt,6,70);
+  const d=__sc.getImageData(0,0,cvs.width,cvs.height).data, ws=[];
+  const L=(x,y)=>{const i=(y*cvs.width+x)*4; return 0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2];};
+  for(let y=0;y<cvs.height;y++){
+    let i=0;
+    while(i<cvs.width){
+      if(L(i,y)>TH){
+        let j=i; while(j+1<cvs.width && L(j+1,y)>TH) j++;
+        if(j-i+1>=2 && i>0 && j+1<cvs.width){
+          const a0=L(i-1,y),a1=L(i,y),b1=L(j,y),b0=L(j+1,y);
+          const l = a1!==a0 ? i-1+(TH-a0)/(a1-a0) : i-0.5;
+          const r = b1!==b0 ? j+1-(TH-b0)/(b1-b0) : j+0.5;
+          ws.push(r-l);
+        }
+        i=j+1;
+      } else i++;
+    }
+  }
+  ws.sort((a,b)=>a-b);
+  return ws.length? ws[ws.length>>1]/2 : 0;   // sub-pixel, back to logical px
+}
+/* Images give letter ink; getBoundingClientRect gives the line box with ascender space.
+   TextMetrics converts the line box to ink so the two can be compared. */
+function INK(scope,sel,onlyText){
+  const e=scope.querySelector(sel), n=scope.querySelector(ROOT_SEL)||scope.firstElementChild;
+  const a=e.getBoundingClientRect(), b=n.getBoundingClientRect(), cs=getComputedStyle(e);
+  const txt=(onlyText||e.textContent).trim();
+  __c.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+  const m=__c.measureText(txt);
+  const lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize);
+  const base=a.top+(lh-(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent))/2+m.fontBoundingBoxAscent;
+  return {left:   a.left - b.left + m.actualBoundingBoxLeft,
+          top:    base - m.actualBoundingBoxAscent  - b.top,
+          bottom: base + m.actualBoundingBoxDescent - b.top,
+          capH:   m.actualBoundingBoxAscent + m.actualBoundingBoxDescent};
+}
+/* Line breaks: split rendered text into lines by each character's top and compare line by line.
+   A matching line count does not mean matching breaks. */
+function WRAP(scope,sel,expected){
+  const ps=[...scope.querySelectorAll(sel)], got=[];
+  for(const p of ps){
+    const node=p.firstChild; if(!node) continue;
+    const txt=node.textContent, r=document.createRange();
+    let curTop=null,start=0;
+    for(let i=0;i<txt.length;i++){
+      r.setStart(node,i); r.setEnd(node,i+1);
+      const rect=r.getBoundingClientRect(); if(!rect.height) continue;
+      const t=Math.round(rect.top*2)/2;
+      if(curTop===null){curTop=t;start=i;}
+      else if(t!==curTop){got.push(txt.slice(start,i).trim()); curTop=t; start=i;}
+    }
+    got.push(txt.slice(start).trim());
+  }
+  let ok=0; expected.forEach((e,i)=>{ if(got[i]===e) ok++; });
+  return ok;
+}
+/* Set width of text, including letter spacing */
+function INKW(scope,sel,txt){
+  const cs=getComputedStyle(scope.querySelector(sel));
+  __c.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+  const ls=parseFloat(cs.letterSpacing);
+  __c.letterSpacing=(isNaN(ls)?0:ls)+'px';
+  const w=__c.measureText(txt).width; __c.letterSpacing='0px';
+  return w;
+}
+function R(scope,sel){
+  const e=scope.querySelector(sel); const n=scope.querySelector(ROOT_SEL)||scope.firstElementChild;
+  const a=e.getBoundingClientRect(), b=n.getBoundingClientRect();
+  return {x:a.left-b.left, y:a.top-b.top, w:a.width, h:a.height,
+          right:b.right-a.right, bottom:b.bottom-a.bottom};
+}
+/* Centre of an element relative to the component root: compared with the anchors in ui.py. */
+function ANCHOR(scope,sel){
+  const r=R(scope,sel); return {x:r.x+r.w/2, y:r.y+r.h/2};
+}
+/* ===================== Solver =====================
+   Runs the measure → compute → set → measure loop in the page, where it costs nothing.
+   In the console: solve('text') prints solved CSS constants.
+
+   Knob kinds:
+     linear  the metric changes affinely with the knob (padding → ink position, font size → ink
+             height, letter spacing → ink width). Two points give the slope; secant converges.
+     sweep   discrete search (font weight → stem width), nonlinear and valid only at set steps.
+   Order matters: font size moves height, width and position, so solve it first, then letter
+   spacing, then position. solve() follows the array order. */
+function fitLinear(set, measure, target, x0, x1){
+  set(x0); const y0 = measure();
+  set(x1); const y1 = measure();
+  const k = (y1 - y0) / (x1 - x0);
+  if (!isFinite(k) || Math.abs(k) < 1e-9) return {x:x0, y:y0, note:'knob has no effect on this metric'};
+  let x = x0 + (target - y0) / k;
+  set(x); let y = measure();
+  for (let i = 0; i < 3 && Math.abs(y - target) > 0.005; i++){   // secant
+    x += (target - y) / k; set(x); y = measure();
+  }
+  return {x, y};
+}
+function fitSweep(set, measure, target, list){
+  let best = null;
+  for (const v of list){ set(v); const y = measure();
+    const e = Math.abs(y - target);
+    if (!best || e < best.e) best = {x:v, y, e}; }
+  set(best.x); return best;
+}
+
+function solve(specId){
+  const idx = SPECS.findIndex(s => s.id === specId);
+  const sp = SPECS[idx];
+  if (!sp || !sp.knobs) return 'this specimen has no knobs';
+  const el = document.querySelectorAll('.spec')[ONLY ? 0 : idx];
+  const solo = el.querySelector('.solo');
+  const node = solo.querySelector(ROOT_SEL) || solo.firstElementChild;
+  const lines = [];
+  for (const k of sp.knobs){
+    const U = (k.unit === undefined ? 'px' : k.unit);
+    const targets = solo.querySelectorAll(k.sel);
+    const set = v => targets.forEach(t => t.style.setProperty(k.prop, v + U));
+    const measure = () => k.get(node, solo);
+    const r = k.list ? fitSweep(set, measure, k.target, k.list)
+                     : fitLinear(set, measure, k.target, k.x0, k.x1);
+    lines.push('  ' + k.prop.padEnd(16) + ': ' +
+      (Math.round(r.x*10000)/10000) + U +
+      ';   /* ' + k.label + ' → ' + (Math.round(r.y*100)/100) +
+      ' (target ' + k.target + ') */');
+  }
+  const css = '/* from solve(\'' + specId + '\'): copy into the component CSS */\n' +
+              sp.knobs.map((k,i)=>'/* ' + k.sel + ' */').filter((v,i,a)=>a.indexOf(v)===i).join('\n') +
+              '\n' + lines.join('\n');
+  if (window.recheck) window.recheck();
+  return css;
+}
+window.solve = solve;
+
+
+var sheet=document.getElementById('sheet');
+/* ?only=<id> renders one specimen */
+var ONLY=new URLSearchParams(location.search).get('only');
+SPECS.filter(function(sp){ return !ONLY || sp.id===ONLY; }).forEach(function(sp){
+  var el=document.createElement('section');
+  el.className='spec'; el.dataset.mode='side';
+  el.innerHTML=
+    '<h2>'+sp.title+' <em>'+sp.ref.split('/').slice(-2).join('/')+'</em>'+
+      '<span class="modes">'+
+        '<button data-m="side" class="on">Side</button>'+
+        '<button data-m="overlay">Overlay</button>'+
+        '<button data-m="diff">Diff</button>'+
+      '</span></h2>'+
+    '<div class="pair">'+
+      '<div class="pane"><span>Evidence</span>'+
+        '<div class="stack">'+
+          '<img src="'+sp.ref+'" width="'+(sp.rw/2)+'" height="'+(sp.rh/2)+'">'+
+          '<div class="live" style="width:'+(sp.rw/2)+'px;height:'+(sp.rh/2)+'px"></div>'+
+        '</div></div>'+
+      '<div class="pane"><span>Component</span>'+
+        '<div class="solo" style="width:'+(sp.rw/2)+'px;height:'+(sp.rh/2)+'px"></div></div>'+
+    '</div>'+
+    '<div class="tune">Align X <input type="range" class="tx" min="-80" max="200" value="'+sp.x+'">'+
+      ' Y <input type="range" class="ty" min="-80" max="200" value="'+sp.y+'">'+
+      ' Scale <input type="range" class="ts" min="0.6" max="1.6" step="0.005" value="'+sp.s+'">'+
+      ' <code class="rd"></code></div>'+
+    '<div class="metrics"></div>'+
+    (sp.note?'<div class="note">⚠ '+sp.note+'</div>':'');
+  sheet.appendChild(el);
+
+  var live=el.querySelector('.live'), solo=el.querySelector('.solo');
+  live.innerHTML=sp.html(); solo.innerHTML=sp.html();
+  solo.firstChild.style.left=sp.x+'px'; solo.firstChild.style.top=sp.y+'px';
+  var tx=el.querySelector('.tx'),ty=el.querySelector('.ty'),ts=el.querySelector('.ts'),rd=el.querySelector('.rd');
+  function apply(){
+    live.style.transform='translate('+tx.value+'px,'+ty.value+'px) scale('+ts.value+')';
+    rd.textContent='x='+tx.value+' y='+ty.value+' scale='+(+ts.value).toFixed(3);
+  }
+  [tx,ty,ts].forEach(function(i){i.oninput=apply;}); apply();
+  var mt=el.querySelector('.metrics');
+  /* Measure only after webfonts are ready: canvas otherwise uses a fallback font and every
+     stem and ink value is wrong. */
+  function renderMetrics(){
+    if(!sp.metrics) return;
+    var node=solo.querySelector(ROOT_SEL)||solo.firstElementChild, bad=0, worst=0;
+    var rows=sp.metrics.map(function(m){
+      var got, err=null;
+      try{ got=m[2](node,solo); }catch(e){ err=e.message; }
+      if(err!=null){ bad++;   /* a failed read is a failure, never skipped */
+        return '<tr class="fail"><td>'+m[0]+'</td><td>'+m[1]+'</td><td colspan="2">read failed: '+err+'</td></tr>'; }
+      var d=got-m[1], ok=Math.abs(d)<=0.3; if(!ok)bad++; if(Math.abs(d)>worst)worst=Math.abs(d);
+      return '<tr class="'+(ok?'pass':'fail')+'"><td>'+m[0]+'</td><td>'+m[1]+'</td><td>'+
+             (Math.round(got*100)/100)+'</td><td>'+(d>=0?'+':'')+(Math.round(d*100)/100)+'</td></tr>';
+    }).join('');
+    mt.innerHTML='<table><caption>Measured · tolerance ±0.3 logical px · '+
+      (bad?('<b class="bad">'+bad+' failed</b>'):'<b class="good">all passed</b>')+
+      ' · worst '+(Math.round(worst*100)/100)+'px'+
+      '</caption><tr><th>Metric</th><th>Reference</th><th>Component</th><th>Diff</th></tr>'+rows+'</table>';
+  }
+  /* No requestAnimationFrame: it does not fire in a hidden tab and the table would stay empty. */
+  window.__renderers = window.__renderers || [];
+  window.__renderers.push(renderMetrics);
+  document.fonts.ready.then(renderMetrics);
+  el.querySelectorAll('.modes button').forEach(function(b){
+    b.onclick=function(){
+      el.dataset.mode=b.dataset.m;
+      el.querySelectorAll('.modes button').forEach(function(x){x.classList.toggle('on',x===b);});
+    };
+  });
+});
+/* Recalculate every table; runs on focus too. */
+window.recheck=function(){ (window.__renderers||[]).forEach(function(f){ try{f();}catch(e){console.error(e);} }); };
+window.addEventListener('focus', window.recheck);
+document.fonts.ready.then(window.recheck);
+</script>
+</body>
+</html>

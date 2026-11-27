@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>story</title>
+  <link rel="stylesheet" href="assets/kit/css/orchard.css">
+</head>
+<body>
+  <template>
+    <style>
+      #root{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;--acc:#8b8bf5}
+      #es-stage{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;perspective:2400px;perspective-origin:960.0px 540.0px}
+      #es-cam,#es-orbit,#es-world{position:absolute;left:0;top:0;width:1px;height:1px;transform-style:preserve-3d}
+      .es-layer{position:absolute;left:0;top:0;transform-style:preserve-3d}
+      #es-ground{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,#1a1a1e 0%,#0a0a0c 70%)}
+      .es-glow{position:absolute;border-radius:50%;pointer-events:none}
+      #es-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 100% at 50% 50%,transparent 55%,rgba(0,0,0,0.55) 100%);z-index:30}
+      #es-grain{position:absolute;inset:0;pointer-events:none;opacity:0.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch' seed='7'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");mix-blend-mode:overlay;z-index:31}
+      .es-title{position:absolute;left:0;right:0;text-align:center;font-family:"DM Sans", Inter, system-ui, sans-serif;color:#f4f4f6;z-index:20;pointer-events:none}
+      .es-title .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .12em .08em;margin:0 -.06em}
+      .es-title .w>span{display:inline-block}
+      .es-keys{position:absolute;display:flex;gap:18px;z-index:22;pointer-events:none}
+      .es-key{display:flex;align-items:center;justify-content:center;min-width:112px;height:112px;padding:0 26px;border-radius:24px;background:linear-gradient(180deg,#2a2a35,#1b1b23);color:#f4f4f6;font:600 54px/1 "DM Sans", Inter, system-ui, sans-serif;box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 -6px 0 0 rgba(0,0,0,.45) inset,0 18px 40px -10px rgba(0,0,0,.7)}
+      #es-fade{position:absolute;inset:0;background:#000;z-index:40;pointer-events:none}
+
+      #es-cur{position:absolute;left:0;top:0;width:96px;height:96px;z-index:40;filter:drop-shadow(0 7px 12px rgba(0,0,0,.5));pointer-events:none}
+      #toast{position:absolute;left:50%;top:908px;z-index:21}
+      #hot2{position:absolute;left:0;top:0}
+      .es-wait{position:absolute;left:0;top:0;white-space:nowrap;padding:5px 10px;border-radius:999px;background:#fff4e5;color:#a35c00;
+        box-shadow:0 0 0 1px rgba(163,92,0,.25),0 6px 14px -6px rgba(163,92,0,.35);font:700 13px/1 "DM Sans",sans-serif}
+      .es-rule{display:inline-flex;align-items:center;gap:6px;left:-70px;background:#fff;color:#17171c;box-shadow:0 0 0 1px rgba(247,107,21,.45),0 8px 18px -8px rgba(247,107,21,.55)}
+      .es-rule .or-bolt{width:16px;height:16px;border-radius:5px} .es-rule .or-bolt::after{left:5px;top:3px;width:7px;height:10px}
+      .es-ok{background:#e6f6ee;color:#1d7a4c;box-shadow:0 0 0 1px rgba(29,122,76,.25),0 6px 14px -6px rgba(29,122,76,.35)}
+    </style>
+    <div id="root" data-composition-id="story" data-width="1920" data-height="1080" data-duration="36.44">
+      <!-- generated; edit the generator, not this file -->
+      <div class="clip" id="story-clip" data-start="0" data-duration="36.44"><div id="es-stage"><div id="es-ground" data-layout-allow-occlusion=""><div class="es-glow" style="left:28%;top:16%;width:2000px;height:2000px;margin:-1000px 0 0 -1000px;background:radial-gradient(closest-side,rgba(255,255,255,0.07),rgba(255,255,255,0))"></div></div><div id="es-cam"><div id="es-orbit"><div id="es-world"><div class="es-layer" id="es-glow" style="left:-216.0px;top:-135.0px;width:1872.0px;height:1170.0px;transform:translateZ(-90px);border-radius:50%;background:radial-gradient(closest-side,rgba(235,235,245,0.16),rgba(235,235,245,0.055999999999999994) 45%,rgba(235,235,245,0))"></div><div class="or-win or-ui" id="w" data-layout-allow-overflow="" style="left:0px;top:0px"><div class="or-part or-frame" id="w-frame"></div><div class="or-part or-sidebg" id="w-sidebg"></div><div class="or-part or-side" id="w-side"><div class="or-ws"><span class="or-logo"></span>Brightside</div><div class="or-nav"><svg viewBox="0 0 24 24"><path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/></svg>Inbox<span class=or-count>3</span></div><div class="or-nav"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>My issues</div><div class="or-nav is-on"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="10" rx="2"/></svg>Projects</div><div class="or-nav"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v5h-5"/></svg>Cycles</div><div class="or-nav"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h12"/></svg>Views</div><div class="or-sec">Teams</div><div class="or-nav"><span class="or-dot" style="background:#5b5bd6"></span>Product</div><div class="or-nav"><span class="or-dot" style="background:#d6409f"></span>Design</div><div class="or-nav"><span class="or-dot" style="background:#12a594"></span>Platform</div></div><div class="or-part or-top" id="w-top"><div class="or-crumb">Product <i>/</i> Projects <i>/</i> <b>Sprint 14</b></div><span class="or-sp"></span><button class="or-btn or-autobtn" id="w-autobtn"><span class="or-bolt"></span>Automations</button><div class="or-search" id="w-search"><svg width=16 height=16 style=stroke:#a1a1aa;fill:none;stroke-width:2 viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search<span class="or-kbd">⌘K</span></div><div class="or-avs"><span class="or-av" style="background:#d13438">MK</span><span class="or-av" style="background:#5b5bd6">JS</span><span class="or-av" style="background:#0b7d70">AL</span></div><button class="or-btn is-pri">Share</button></div><div class="or-part or-head" id="w-head"><div class="or-title"><h1>Sprint 14</h1><span>Nov 10 – Nov 24</span><div class="or-prog"><div class="or-bar"><i style="width:62%"></i></div>62%</div></div><div class="or-tabs"><span class="or-tab is-on">Board</span><span class="or-tab">List</span><span class="or-tab">Timeline</span><span class="or-sp"></span><span class="or-chip">+ Filter</span></div></div><div class="or-part or-col" id="w-col0" style="left:260px;top:164px"><div class="or-colhead"><span class="or-ring" style="border-color:#a1a1aa"></span>Backlog<span class="or-n" id="w-n0">3</span><span class="or-plus">+</span></div><div class="or-colbg" id="w-colbg0" style="position:absolute;left:0;top:30px;height:322px"></div><div class="or-card or-ui" id="w-c0-0" style="left:8px;top:46px;height:94px"><div class="or-id">ORC-160</div><div class="or-ct">Keyboard shortcuts cheat sheet</div><div class="or-meta"><span class="or-lab" style="color:#0b7d70;background:#e3f7f4">Docs</span><span class="or-pri"><i class="on" style="height:4px"></i><i class="" style="height:8px"></i><i class="" style="height:12px"></i></span><span class="or-due">Nov 28</span><span class="or-av" style="background:#0b7d70">AL</span></div></div><div class="or-card or-ui" id="w-c0-1" style="left:8px;top:148px;height:94px"><div class="or-id">ORC-158</div><div class="or-ct">Dark mode for embeds</div><div class="or-meta"><span class="or-lab" style="color:#4343b8;background:#eeeefc">Feature</span><span class="or-pri"><i class="on" style="height:4px"></i><i class="on" style="height:8px"></i><i class="" style="height:12px"></i></span><span class="or-due">Dec 2</span><span class="or-av" style="background:#5b5bd6">JS</span></div></div><div class="or-card or-ui" id="w-c0-2" style="left:8px;top:250px;height:94px"><div class="or-id">ORC-155</div><div class="or-ct">Audit colour contrast</div><div class="or-meta"><span class="or-lab" style="color:#b0307f;background:#fbeaf4">Design</span><span class="or-pri"><i class="on" style="height:4px"></i><i class="" style="height:8px"></i><i class="" style="height:12px"></i></span><span class="or-due">Dec 4</span><span class="or-av" style="background:#b8327f">NV</span></div></div></div><div class="or-part or-col" id="w-col1" style="left:548px;top:164px"><div class="or-colhead"><span class="or-ring" style="border-color:#f5a524"></span>In progress<span class="or-n" id="w-n1">3</span><span class="or-n" id="w-n1b" style="margin-left:-14px;opacity:0">2</span><span class="or-plus">+</span></div><div class="or-colbg" id="w-colbg1" style="position:absolute;left:0;top:30px;height:341px"></div><div class="or-card or-ui" id="w-c1-0" style="left:8px;top:46px;height:113px"><div class="or-id">ORC-142</div><div class="or-ct">Redesign the onboarding checklist</div><div class="or-meta"><span class="or-lab" style="color:#b0307f;background:#fbeaf4">Design</span><span class="or-pri"><i class="on" style="height:4px"></i><i class="on" style="height:8px"></i><i class="on" style="height:12px"></i></span><span class="or-due">Nov 18</span><span class="or-av" style="background:#d13438">MK</span></div></div><div class="or-card or-ui" id="w-c1-2" style="left:8px;top:269px;height:94px"><div class="or-id">ORC-151</div><div class="or-ct">Fix flicker when dragging cards</div><div class="or-meta"><span class="or-lab" style="color:#c62a2f;background:#fdecec">Bug</span><span class="or-pri"><i class="on" style="height:4px"></i><i class="on" style="height:8px"></i><i class="on" style="height:12px"></i></span><span class="or-due">Nov 19</span><span class="or-av" style="background:#5b5bd6">JS</span></div></div></div><div class="or-part or-col" id="w-col2" style="left:836px;top:164px"><div class="or-colhead"><span class="or-ring" style="border-color:#5b5bd6"></span>In review<span class="or-n" id="w-n2">2</span><span class="or-n" id="w-n2b" style="margin-left:-14px;opacity:0">3</span><span class="or-plus">+</span></div><div class="or-colbg" id="w-colbg2" style="position:absolute;left:0;top:30px;height:220px"></div><div class="or-card or-ui" id="w-c2-0" style="left:8px;top:46px;height:94px"><div class="or-id">ORC-128</div><div class="or-ct">Export sprint report as PDF</div><div class="or-meta"><span class="or-lab" style="color:#4343b8;background:#eeeefc">Feature</span><span class="or-pri"><i class="on" style="height:4px"></i><i class="on" style="height:8px"></i><i class="" style="height:12px"></i></span><span class="or-due">Nov 17</span><span class="or-av" style="background:#0b7d70">AL</span></div></div><div class="or-card or-ui" id="w-c2-1" style="left:8px;top:148px;height:94px"><div class="or-id">ORC-133</div><div class="or-ct">Migration guide for v3</div><div class="or-meta"><span class="or-lab" style="color:#0b7d70;background:#e3f7f4">Docs</span><span class="or-pri"><i class="on" style="height:4px"></i><i class="" style="height:8px"></i><i class="" style="height:12px"></i></span><span class="or-due">Nov 21</span><span class="or-av" style="background:#d13438">MK</span></div></div></div><div class="or-part or-col" id="w-col3" style="left:1124px;top:164px"><div class="or-colhead"><span class="or-ring" style="border-color:#30a46c"></span>Done<span class="or-n" id="w-n3">3</span><span class="or-plus">+</span></div><div class="or-colbg" id="w-colbg3" style="position:absolute;left:0;top:30px;height:322px"></div><div class="or-card or-ui" id="w-c3-0" style="left:8px;top:46px;height:94px"><div class="or-id">ORC-121</div><div class="or-ct">Faster search index</div><div class="or-meta"><span class="or-lab" style="color:#a35c00;background:#fff3e0">Infra</span><span class="or-pri"><i class="on" style="height:4px"></i><i class="on" style="height:8px"></i><i class="" style="height:12px"></i></span><span class="or-due">Nov 12</span><span class="or-av" style="background:#b45f06">RT</span></div></div><div class="or-card or-ui" id="w-c3-1" style="left:8px;top:148px;height:94px"><div class="or-id">ORC-119</div><div class="or-ct">New empty states</div><div class="or-meta"><span class="or-lab" style="color:#b0307f;background:#fbeaf4">Design</span><span class="or-pri"><i class="on" style="height:4px"></i><i class="" style="height:8px"></i><i class="" style="height:12px"></i></span><span class="or-due">Nov 11</span><span class="or-av" style="background:#b8327f">NV</span></div></div><div class="or-card or-ui" id="w-c3-2" style="left:8px;top:250px;height:94px"><div class="or-id">ORC-117</div><div class="or-ct">Single sign-on for teams</div><div class="or-meta"><span class="or-lab" style="color:#4343b8;background:#eeeefc">Feature</span><span class="or-pri"><i class="on" style="height:4px"></i><i class="on" style="height:8px"></i><i class="on" style="height:12px"></i></span><span class="or-due">Nov 13</span><span class="or-av" style="background:#5b5bd6">JS</span></div></div></div></div><div class="es-layer" id="es-dim" data-layout-allow-occlusion="" style="left:0;top:0;width:1440px;height:900px;border-radius:14px;background:rgba(12,12,20,.42);transform:translateZ(30px)"></div><div class="es-layer" id="es-hot" data-layout-allow-overlap="" style="left:556px;top:331px"><div class="or-card or-ui" id="hot" style="left:0px;top:0px;height:94px"><div class="or-id">ORC-139</div><div class="or-ct">Rate-limit the public API</div><div class="or-meta"><span class="or-lab" style="color:#a35c00;background:#fff3e0">Infra</span><span class="or-pri"><i class="on" style="height:4px"></i><i class="on" style="height:8px"></i><i class="" style="height:12px"></i></span><span class="or-due">Nov 20</span><span class="or-av" style="background:#b45f06">RT</span></div></div><div class="or-card or-ui" id="hot2" style="left:0px;top:0px;height:94px"><div class="or-id">ORC-139</div><div class="or-ct">Rate-limit the public API</div><div class="or-meta"><span class="or-lab" style="color:#a35c00;background:#fff3e0">Infra</span><span class="or-pri"><i class="on" style="height:4px"></i><i class="on" style="height:8px"></i><i class="" style="height:12px"></i></span><span class="or-due">Nov 20</span><span class="or-av" style="background:#0b7d70">AL</span></div></div><div style="position:absolute;left:128px;top:-13px"><span class="or-ran or-ui" id="ran"><span class="or-bolt"></span>Automation ran</span></div></div><div class="es-layer" id="es-auto" data-layout-allow-overlap="" data-layout-allow-occlusion="" style="left:0;top:0;transform:translateZ(60px)"><div class="or-auto or-ui" id="au" style="left:480.0px;top:150px;width:600px"><div class="or-auto-h"><span class="or-bolt"></span>New automation<span class="or-sp"></span><span class="or-toggle" id="au-on"><i></i></span></div><div class="or-rule"><span class="or-kw">WHEN</span><span class="or-slot"><span class="or-chip-e" id="au-trig-e">Pick a trigger</span><span class="or-chip-f" id="au-trig-f">Card moves to</span></span><span class="or-slot"><span class="or-chip-e" id="au-stat-e">Pick a status</span><span class="or-chip-f" id="au-stat-f"><span class="or-ring" style="border-color:#5b5bd6"></span>In review</span></span></div><div class="or-rule"><span class="or-kw">THEN</span><span class="or-slot"><span class="or-chip-e" id="au-act1-e">Add an action</span><span class="or-chip-f" id="au-act1-f">Assign</span></span><span class="or-slot"><span class="or-chip-e" id="au-who-e">Someone</span><span class="or-chip-f" id="au-who-f"><span class="or-av" style="background:#0b7d70">AL</span>Alex Lee</span></span></div><div class="or-rule"><span class="or-kw">AND</span><span class="or-slot"><span class="or-chip-e" id="au-act2-e">Add an action</span><span class="or-chip-f" id="au-act2-f">Notify</span></span><span class="or-slot"><span class="or-chip-e" id="au-chan-e">A channel</span><span class="or-chip-f" id="au-chan-f">#review</span></span></div><div class="or-auto-f"><span>Runs on every board in <b>Product</b></span><button class="or-btn is-pri" id="au-save">Save rule</button></div></div></div><div class="es-layer" id="es-wait" data-layout-allow-overlap="" data-layout-allow-occlusion="" style="left:982px;top:198px"><span class="es-wait" id="wait0">Waiting 1 day</span><span class="es-wait" id="wait1">Waiting 2 days</span><span class="es-wait" id="wait2">Waiting 3 days</span><span class="es-wait es-rule" id="wait-rule"><i class="or-bolt"></i>Ask a reviewer, every time</span></div><div class="es-layer" id="es-now" data-layout-allow-overlap="" data-layout-allow-occlusion="" style="left:928px;top:197px"><span class="es-wait es-ok">Review asked · just now</span></div></div></div></div><div class="es-title" id="open-t" data-layout-ignore="" style="top:104px;font-size:92px;font-weight:700;letter-spacing:-0.035em;line-height:1.08"><span class="w"><span id="open-t-w0">Let</span></span> <span class="w"><span id="open-t-w1">the</span></span> <span class="w"><span id="open-t-w2">board</span></span> <span class="w"><span id="open-t-w3">do</span></span> <span class="w"><span id="open-t-w4">the</span></span> <span class="w"><span id="open-t-w5">follow-up.</span></span></div><div class="or-toast or-ui" id="toast" data-layout-allow-overlap=""><i></i><span><b>Alex</b> was asked to review <b>ORC-139</b> · posted in <u>#review</u></span></div><svg id="es-cur" data-layout-allow-overflow="" viewBox="0 0 64 64" aria-hidden="true"><path d="M11 6v43l11-11 9 19 9-5-9-18h17z" fill="#fff" stroke="#08080a" stroke-width="3" stroke-linejoin="round"/></svg><div class="es-title" id="close-n" data-layout-ignore="" style="top:150px;font-size:150px;font-weight:750;letter-spacing:-0.045em;line-height:1.08"><span class="w"><span id="close-n-w0">Orchard</span></span></div><div class="es-title" id="close-t" data-layout-ignore="" style="top:330px;font-size:46px;font-weight:500;letter-spacing:-0.01em;line-height:1.08"><span class="w"><span id="close-t-w0">Plan</span></span> <span class="w"><span id="close-t-w1">at</span></span> <span class="w"><span id="close-t-w2">the</span></span> <span class="w"><span id="close-t-w3">speed</span></span> <span class="w"><span id="close-t-w4">of</span></span> <span class="w"><span id="close-t-w5">thought.</span></span></div><div id="es-vig"></div><div id="es-grain"></div><div id="es-fade"></div></div></div>
+    </div>
+    <script>
+      gsap.set("#es-cam", {x: 974.612, y: 643.086});
+      gsap.set("#es-orbit", {rotationX: 40, rotationY: -12, scale: 0.892, transformOrigin: "0 0 0"});
+      gsap.set("#es-world", {x: -720.0, y: -450.0});
+      gsap.set("#es-cur", {x: 900, y: 1180, autoAlpha: 0});
+      gsap.set("#toast", {xPercent: -50, scale: 2.3, transformOrigin: "50% 100%"});
+      gsap.set("#es-auto", {autoAlpha: 0});
+      gsap.set("#es-dim", {autoAlpha: 0});
+      gsap.set("#toast", {autoAlpha: 0});
+      gsap.set("#hot2", {autoAlpha: 0});
+      gsap.set("#ran", {autoAlpha: 0});
+      gsap.set("#w-n1b", {autoAlpha: 0});
+      gsap.set("#w-n2b", {autoAlpha: 0});
+      gsap.set("#es-wait", {autoAlpha: 0});
+      gsap.set("#wait1", {autoAlpha: 0});
+      gsap.set("#wait2", {autoAlpha: 0});
+      gsap.set("#wait-rule", {autoAlpha: 0});
+      gsap.set("#es-now", {autoAlpha: 0});
+      gsap.set("#es-wait", {z: 12});
+      gsap.set("#es-now", {z: 12});
+      gsap.set("#open-t-w0", {yPercent: 110, autoAlpha: 0});
+      gsap.set("#open-t-w1", {yPercent: 110, autoAlpha: 0});
+      gsap.set("#open-t-w2", {yPercent: 110, autoAlpha: 0});
+      gsap.set("#open-t-w3", {yPercent: 110, autoAlpha: 0});
+      gsap.set("#open-t-w4", {yPercent: 110, autoAlpha: 0});
+      gsap.set("#open-t-w5", {yPercent: 110, autoAlpha: 0});
+      gsap.set("#close-n-w0", {yPercent: 110, autoAlpha: 0});
+      gsap.set("#close-t-w0", {yPercent: 110, autoAlpha: 0});
+      gsap.set("#close-t-w1", {yPercent: 110, autoAlpha: 0});
+      gsap.set("#close-t-w2", {yPercent: 110, autoAlpha: 0});
+      gsap.set("#close-t-w3", {yPercent: 110, autoAlpha: 0});
+      gsap.set("#close-t-w4", {yPercent: 110, autoAlpha: 0});
+      gsap.set("#close-t-w5", {yPercent: 110, autoAlpha: 0});
+      gsap.set("#es-fade", {autoAlpha: 0});
+      const tl = gsap.timeline({ paused: true });
+      // opening: the board builds itself in depth under the headline
+      tl.fromTo("#w-frame", {z: 320, autoAlpha: 0}, {...{z: 0, autoAlpha: 1, duration: 1.25, ease: "expo.out"}, immediateRender: false}, 0.05);
+      tl.fromTo("#w-sidebg", {z: 380, autoAlpha: 0}, {...{z: 0, autoAlpha: 1, duration: 1.25, ease: "expo.out"}, immediateRender: false}, 0.18);
+      tl.fromTo("#w-side", {z: 440, autoAlpha: 0}, {...{z: 0, autoAlpha: 1, duration: 1.25, ease: "expo.out"}, immediateRender: false}, 0.297);
+      tl.fromTo("#w-top", {z: 500, autoAlpha: 0}, {...{z: 0, autoAlpha: 1, duration: 1.25, ease: "expo.out"}, immediateRender: false}, 0.402);
+      tl.fromTo("#w-head", {z: 560, autoAlpha: 0}, {...{z: 0, autoAlpha: 1, duration: 1.25, ease: "expo.out"}, immediateRender: false}, 0.495);
+      tl.fromTo("#w-col0", {z: 620, autoAlpha: 0}, {...{z: 0, autoAlpha: 1, duration: 1.25, ease: "expo.out"}, immediateRender: false}, 0.575);
+      tl.fromTo("#w-col1", {z: 680, autoAlpha: 0}, {...{z: 0, autoAlpha: 1, duration: 1.25, ease: "expo.out"}, immediateRender: false}, 0.642);
+      tl.fromTo("#w-col2", {z: 740, autoAlpha: 0}, {...{z: 0, autoAlpha: 1, duration: 1.25, ease: "expo.out"}, immediateRender: false}, 0.698);
+      tl.fromTo("#w-col3", {z: 800, autoAlpha: 0}, {...{z: 0, autoAlpha: 1, duration: 1.25, ease: "expo.out"}, immediateRender: false}, 0.74);
+      tl.fromTo("#es-hot", {z: 860, autoAlpha: 0}, {...{z: 0, autoAlpha: 1, duration: 1.25, ease: "expo.out"}, immediateRender: false}, 0.77);
+      tl.fromTo("#es-glow", {autoAlpha: 0, scale: .6}, {...{autoAlpha: 1, scale: 1, duration: 2.2, ease: "power2.out"}, immediateRender: false}, 0.0);
+      tl.to("#es-cam", {x: 962.733, y: 659.709, duration: 3.4, ease: "power2.out"}, 0.0);
+      tl.to("#es-orbit", {rotationX: 30, rotationY: -8, scale: 0.87, duration: 3.4, ease: "power2.out"}, 0.0);
+      tl.to("#es-world", {x: -720.0, y: -450.0, duration: 3.4, ease: "power2.out"}, 0.0);
+      tl.set("#open-t-w0", {autoAlpha: 1}, 0.95);
+      tl.fromTo("#open-t-w0", {yPercent: 110}, {...{yPercent: 0, duration: 0.7, ease: "expo.out"}, immediateRender: false}, 0.95);
+      tl.set("#open-t-w1", {autoAlpha: 1}, 1.02);
+      tl.fromTo("#open-t-w1", {yPercent: 110}, {...{yPercent: 0, duration: 0.7, ease: "expo.out"}, immediateRender: false}, 1.02);
+      tl.set("#open-t-w2", {autoAlpha: 1}, 1.09);
+      tl.fromTo("#open-t-w2", {yPercent: 110}, {...{yPercent: 0, duration: 0.7, ease: "expo.out"}, immediateRender: false}, 1.09);
+      tl.set("#open-t-w3", {autoAlpha: 1}, 1.16);
+      tl.fromTo("#open-t-w3", {yPercent: 110}, {...{yPercent: 0, duration: 0.7, ease: "expo.out"}, immediateRender: false}, 1.16);
+      tl.set("#open-t-w4", {autoAlpha: 1}, 1.23);
+      tl.fromTo("#open-t-w4", {yPercent: 110}, {...{yPercent: 0, duration: 0.7, ease: "expo.out"}, immediateRender: false}, 1.23);
+      tl.set("#open-t-w5", {autoAlpha: 1}, 1.3);
+      tl.fromTo("#open-t-w5", {yPercent: 110}, {...{yPercent: 0, duration: 0.7, ease: "expo.out"}, immediateRender: false}, 1.3);
+      tl.to("#open-t-w0", {yPercent: -110, duration: 0.4, ease: "power3.in"}, 2.94);
+      tl.set("#open-t-w0", {autoAlpha: 0}, 3.34);
+      tl.to("#open-t-w1", {yPercent: -110, duration: 0.4, ease: "power3.in"}, 2.975);
+      tl.set("#open-t-w1", {autoAlpha: 0}, 3.375);
+      tl.to("#open-t-w2", {yPercent: -110, duration: 0.4, ease: "power3.in"}, 3.01);
+      tl.set("#open-t-w2", {autoAlpha: 0}, 3.41);
+      tl.to("#open-t-w3", {yPercent: -110, duration: 0.4, ease: "power3.in"}, 3.045);
+      tl.set("#open-t-w3", {autoAlpha: 0}, 3.445);
+      tl.to("#open-t-w4", {yPercent: -110, duration: 0.4, ease: "power3.in"}, 3.08);
+      tl.set("#open-t-w4", {autoAlpha: 0}, 3.48);
+      tl.to("#open-t-w5", {yPercent: -110, duration: 0.4, ease: "power3.in"}, 3.115);
+      tl.set("#open-t-w5", {autoAlpha: 0}, 3.515);
+      tl.to("#es-cam", {x: 960.0, y: 512.136, duration: 0.8, ease: "power3.inOut"}, 3.45);
+      tl.to("#es-orbit", {rotationX: 0.0, rotationY: 0.0, scale: 2.253, duration: 0.8, ease: "power3.inOut"}, 3.45);
+      tl.to("#es-world", {x: -828.0, y: -349.5, duration: 0.8, ease: "power3.inOut"}, 3.45);
+      // "waits" 3.54: ORC-128 has been in review a while
+      tl.fromTo("#es-wait", {autoAlpha: 0, y: 8}, {...{autoAlpha: 1, y: 0, duration: .35, ease: "back.out(2)"}, immediateRender: false}, 3.54);
+      tl.set("#wait0", {autoAlpha: 0}, 4.5);
+      tl.set("#wait1", {autoAlpha: 1}, 4.5);
+      tl.set("#wait1", {autoAlpha: 0}, 4.88);
+      tl.set("#wait2", {autoAlpha: 1}, 4.88);
+      tl.to("#es-cam", {x: 960.0, y: 512.136, duration: 1.6, ease: "power1.inOut"}, 4.98);
+      tl.to("#es-orbit", {rotationX: 0.0, rotationY: 0.0, scale: 2.303, duration: 1.6, ease: "power1.inOut"}, 4.98);
+      tl.to("#es-world", {x: -972.0, y: -289.0, duration: 1.6, ease: "power1.inOut"}, 4.98);
+      // "turns" 8.18: state morph, the reminder becomes a rule
+      tl.to("#wait2", {autoAlpha: 0, scale: .9, duration: .2, ease: "power2.in"}, 8.18);
+      tl.fromTo("#wait-rule", {autoAlpha: 0, scale: .8}, {...{autoAlpha: 1, scale: 1, duration: .45, ease: "back.out(2)"}, immediateRender: false}, 8.33);
+      tl.to("#es-wait", {autoAlpha: 0, y: -6, duration: .3}, 10.21);
+      tl.to("#es-cam", {x: 960.0, y: 512.136, duration: 0.8, ease: "power3.inOut"}, 10.31);
+      tl.to("#es-orbit", {rotationX: 0.0, rotationY: 0.0, scale: 2.17, duration: 0.8, ease: "power3.inOut"}, 10.31);
+      tl.to("#es-world", {x: -908.0, y: -111.0, duration: 0.8, ease: "power3.inOut"}, 10.31);
+      tl.set("#es-cur", {x: 871.012, y: 1180, autoAlpha: 1}, 11.11);
+      tl.to("#es-cur", {y: 322.132, duration: 0.3, ease: "power3.out"}, 11.11);
+      tl.to("#w-autobtn", {boxShadow: "0 0 0 3px rgba(247,107,21,.55)", duration: .25}, 11.13);
+      tl.to("#es-cur", {scale: 0.84, duration: 0.1, ease: "power2.in", transformOrigin: "17% 9%"}, 11.43);
+      tl.to("#es-cur", {scale: 1, duration: 0.2, ease: "power2.out", transformOrigin: "17% 9%"}, 11.532);
+      tl.to("#es-cur", {x: 2063.5, y: 1191.0, duration: 0.5, ease: "power2.in"}, 11.78);
+      tl.to("#w-autobtn", {boxShadow: "0 0 0 0px rgba(247,107,21,0)", duration: .3}, 11.78);
+      // the sheet opens 11.780000000000001
+      tl.fromTo("#au", {y: 26, scale: .97, transformOrigin: "50% 0%"}, {...{y: 0, scale: 1, duration: .5, ease: "expo.out"}, immediateRender: false}, 11.78);
+      tl.to("#es-auto", {autoAlpha: 1, duration: .22}, 11.78);
+      tl.to("#es-dim", {autoAlpha: 1, duration: .3, ease: "power2.out"}, 11.78);
+      tl.fromTo("#w", {filter: "blur(0px)"}, {...{filter: "blur(2.5px)", duration: .35, ease: "power2.out"}, immediateRender: false}, 11.78);
+      tl.set("#w", {attr: {"aria-hidden": "true"}}, 11.78);
+      tl.to("#es-cam", {x: 960.0, y: 512.85, duration: 0.9, ease: "power3.inOut"}, 11.83);
+      tl.to("#es-orbit", {rotationX: 0.0, rotationY: 0.0, scale: 2.182, duration: 0.9, ease: "power3.inOut"}, 11.83);
+      tl.to("#es-world", {x: -780.0, y: -316.0, duration: 0.9, ease: "power3.inOut"}, 11.83);
+      tl.set("#au-trig-e", {autoAlpha: 0}, 14.02);
+      tl.fromTo("#au-trig-f", {autoAlpha: 0, scale: .86}, {...{autoAlpha: 1, scale: 1, duration: .38, ease: "back.out(2)"}, immediateRender: false}, 14.02);
+      tl.set("#au-stat-e", {autoAlpha: 0}, 14.76);
+      tl.fromTo("#au-stat-f", {autoAlpha: 0, scale: .86}, {...{autoAlpha: 1, scale: 1, duration: .38, ease: "back.out(2)"}, immediateRender: false}, 14.76);
+      tl.set("#au-act1-e", {autoAlpha: 0}, 15.48);
+      tl.fromTo("#au-act1-f", {autoAlpha: 0, scale: .86}, {...{autoAlpha: 1, scale: 1, duration: .38, ease: "back.out(2)"}, immediateRender: false}, 15.48);
+      tl.set("#au-who-e", {autoAlpha: 0}, 15.84);
+      tl.fromTo("#au-who-f", {autoAlpha: 0, scale: .86}, {...{autoAlpha: 1, scale: 1, duration: .38, ease: "back.out(2)"}, immediateRender: false}, 15.84);
+      tl.set("#au-act2-e", {autoAlpha: 0}, 16.56);
+      tl.fromTo("#au-act2-f", {autoAlpha: 0, scale: .86}, {...{autoAlpha: 1, scale: 1, duration: .38, ease: "back.out(2)"}, immediateRender: false}, 16.56);
+      tl.set("#au-chan-e", {autoAlpha: 0}, 17.46);
+      tl.fromTo("#au-chan-f", {autoAlpha: 0, scale: .86}, {...{autoAlpha: 1, scale: 1, duration: .38, ease: "back.out(2)"}, immediateRender: false}, 17.46);
+      tl.set("#au-on", {className: "or-toggle is-on"}, 18.61);
+      tl.to("#au-save", {scale: .94, duration: .1, ease: "power2.in"}, 18.86);
+      tl.to("#au-save", {scale: 1, duration: .2, ease: "power2.out"}, 18.97);
+      tl.to("#au", {y: 16, scale: .98, duration: .3, ease: "power2.in"}, 20.022);
+      tl.to("#es-auto", {autoAlpha: 0, duration: .28, ease: "power2.in"}, 20.022);
+      tl.to("#es-dim", {autoAlpha: 0, duration: .3}, 20.022);
+      tl.to("#w", {filter: "blur(0px)", duration: .3}, 20.022);
+      tl.set("#w", {filter: "none", attr: {"aria-hidden": "false"}}, 20.332);
+      tl.to("#es-cam", {x: 960.0, y: 436.0, duration: 0.9, ease: "power3.inOut"}, 20.122);
+      tl.to("#es-orbit", {rotationX: 0.0, rotationY: 0.0, scale: 1.984, duration: 0.9, ease: "power3.inOut"}, 20.122);
+      tl.to("#es-world", {x: -828.0, y: -349.5, duration: 0.9, ease: "power3.inOut"}, 20.122);
+      tl.to("#w-col0", {opacity: .28, duration: .6, ease: "power2.inOut"}, 20.172);
+      tl.to("#w-col0", {opacity: 1, duration: .8, ease: "power2.inOut"}, 31.023);
+      tl.to("#w-col3", {opacity: .28, duration: .6, ease: "power2.inOut"}, 20.172);
+      tl.to("#w-col3", {opacity: 1, duration: .8, ease: "power2.inOut"}, 31.023);
+      tl.to("#w-head", {opacity: .28, duration: .6, ease: "power2.inOut"}, 20.172);
+      tl.to("#w-head", {opacity: 1, duration: .8, ease: "power2.inOut"}, 31.023);
+      tl.set("#es-cur", {x: 617.2, y: 1180, autoAlpha: 1}, 21.022);
+      tl.to("#es-cur", {y: 474.215, duration: 0.3, ease: "power3.out"}, 21.022);
+      // drag on "drag" 21.342
+      tl.to("#es-cur", {scale: 0.84, duration: 0.1, ease: "power2.in", transformOrigin: "17% 9%"}, 21.342);
+      tl.to("#es-hot", {z: 90, rotation: -2.5, duration: 0.3, ease: "expo.out"}, 21.342);
+      tl.to("#hot", {boxShadow: "0 0 0 2px #5b5bd6, 0 3.4px 9.6px rgba(16,18,26,0.040), 0 26.4px 62.4px -10.6px rgba(16,18,26,0.245)", duration: 0.3, ease: "power4.out"}, 21.342);
+      tl.to("#es-cur", {x: 1188.542, y: 234.172, duration: 0.6, ease: "power2.inOut"}, 21.542);
+      tl.to("#es-hot", {x: 288, y: -121, duration: 0.6, ease: "power2.inOut"}, 21.542);
+      tl.to("#w-c2-0", {y: 102, duration: .45, ease: "power3.inOut"}, 21.832);
+      tl.to("#w-c2-1", {y: 102, duration: .45, ease: "power3.inOut"}, 21.792);
+      tl.to("#w-c1-2", {y: -102, duration: .45, ease: "power3.inOut"}, 21.692);
+      tl.to("#w-colbg1", {height: "-=102", duration: .45, ease: "power3.inOut"}, 21.692);
+      tl.to("#w-colbg2", {height: "+=102", duration: .45, ease: "power3.inOut"}, 21.792);
+      tl.to("#es-cur", {scale: 1, duration: 0.2, ease: "power2.out", transformOrigin: "17% 9%"}, 22.142);
+      tl.to("#es-hot", {z: 0, rotation: 0, duration: 0.45, ease: "expo.out"}, 22.142);
+      tl.to("#hot", {boxShadow: "0 0 0 1px rgba(23,23,28,.07), 0 0.6px 1.4px rgba(16,18,26,0.111), 0 1.1px 2.6px -0.4px rgba(16,18,26,0.087)", duration: 0.45, ease: "power4.out"}, 22.142);
+      tl.to("#hot", {scale: 0.985, duration: 0.12, ease: "power2.out"}, 22.345);
+      tl.to("#hot", {scale: 1, duration: 0.192, ease: "power2.out"}, 22.465);
+      tl.set("#w-n1", {autoAlpha: 0}, 22.142);
+      tl.set("#w-n1b", {autoAlpha: 1}, 22.142);
+      tl.set("#w-n2", {autoAlpha: 0}, 22.142);
+      tl.set("#w-n2b", {autoAlpha: 1}, 22.142);
+      tl.to("#es-cur", {x: 2063.5, y: 1191.0, duration: 0.5, ease: "power2.in"}, 22.342);
+      // the rule runs on "runs" 23.15
+      tl.fromTo("#ran", {autoAlpha: 0, scale: .6, y: 6}, {...{autoAlpha: 1, scale: 1, y: 0, duration: .45, ease: "back.out(2.2)"}, immediateRender: false}, 23.15);
+      tl.to("#hot2", {autoAlpha: 1, duration: .3}, 25.43);
+      tl.fromTo("#hot2", {boxShadow: "0 0 0 2px rgba(255,178,36,1), 0 0 0 0 rgba(255,178,36,.5)"}, {...{boxShadow: "0 0 0 1px rgba(23,23,28,.07), 0 0 0 18px rgba(255,178,36,0)", duration: .9, ease: "power2.out"}, immediateRender: false}, 25.43);
+      tl.fromTo("#toast", {autoAlpha: 0, y: 24}, {...{autoAlpha: 1, y: 0, duration: .45, ease: "expo.out"}, immediateRender: false}, 27.05);
+      // "reminder" 28.81: the hook was 3 days; this one, no wait
+      tl.to("#ran", {autoAlpha: 0, duration: .2}, 28.71);
+      tl.fromTo("#es-now", {autoAlpha: 0, y: 8}, {...{autoAlpha: 1, y: 0, duration: .4, ease: "back.out(2)"}, immediateRender: false}, 28.81);
+      tl.to("#es-now", {autoAlpha: 0, duration: .3}, 31.123);
+      tl.to("#toast", {autoAlpha: 0, y: 12, duration: 0.248, ease: "power3.in"}, 31.123);
+      tl.to("#es-cam", {x: 952.733, y: 738.285, duration: 1.9, ease: "power3.inOut"}, 31.123);
+      tl.to("#es-orbit", {rotationX: 36, rotationY: 8, scale: 0.864, duration: 1.9, ease: "power3.inOut"}, 31.123);
+      tl.to("#es-world", {x: -720.0, y: -450.0, duration: 1.9, ease: "power3.inOut"}, 31.123);
+      tl.to("#es-cam", {x: 952.733, y: 738.285, duration: 3.4170000000000016, ease: "sine.inOut"}, 33.023);
+      tl.to("#es-orbit", {rotationX: 36, rotationY: 8, scale: 0.908, duration: 3.4170000000000016, ease: "sine.inOut"}, 33.023);
+      tl.to("#es-world", {x: -720.0, y: -450.0, duration: 3.4170000000000016, ease: "sine.inOut"}, 33.023);
+      tl.set("#close-n-w0", {autoAlpha: 1}, 31.52);
+      tl.fromTo("#close-n-w0", {yPercent: 110}, {...{yPercent: 0, duration: 0.7, ease: "expo.out"}, immediateRender: false}, 31.52);
+      tl.set("#close-t-w0", {autoAlpha: 1}, 32.34);
+      tl.fromTo("#close-t-w0", {yPercent: 110}, {...{yPercent: 0, duration: 0.7, ease: "expo.out"}, immediateRender: false}, 32.34);
+      tl.set("#close-t-w1", {autoAlpha: 1}, 32.39);
+      tl.fromTo("#close-t-w1", {yPercent: 110}, {...{yPercent: 0, duration: 0.7, ease: "expo.out"}, immediateRender: false}, 32.39);
+      tl.set("#close-t-w2", {autoAlpha: 1}, 32.44);
+      tl.fromTo("#close-t-w2", {yPercent: 110}, {...{yPercent: 0, duration: 0.7, ease: "expo.out"}, immediateRender: false}, 32.44);
+      tl.set("#close-t-w3", {autoAlpha: 1}, 32.49);
+      tl.fromTo("#close-t-w3", {yPercent: 110}, {...{yPercent: 0, duration: 0.7, ease: "expo.out"}, immediateRender: false}, 32.49);
+      tl.set("#close-t-w4", {autoAlpha: 1}, 32.54);
+      tl.fromTo("#close-t-w4", {yPercent: 110}, {...{yPercent: 0, duration: 0.7, ease: "expo.out"}, immediateRender: false}, 32.54);
+      tl.set("#close-t-w5", {autoAlpha: 1}, 32.59);
+      tl.fromTo("#close-t-w5", {yPercent: 110}, {...{yPercent: 0, duration: 0.7, ease: "expo.out"}, immediateRender: false}, 32.59);
+      tl.to("#es-glow", {autoAlpha: .65, duration: 1.5}, 31.123);
+      tl.to("#es-fade", {autoAlpha: 1, duration: .9, ease: "power2.in"}, 35.54);
+      window.__timelines["story"] = tl;
+    </script>
+  </template>
+</body>
+</html>

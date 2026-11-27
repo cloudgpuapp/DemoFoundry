@@ -1,0 +1,63 @@
+---
+name: demofoundry
+description: Turn a screen recording, script or UI material into a polished, narrated product tutorial video that stays editable as code. Use when the user says "make a tutorial", "turn this recording into a video", "make a product demo video", "set up DemoFoundry", "rebuild this product's UI for videos", asks what state their DemoFoundry studio is in, or mentions DemoFoundry at all. Start here for any DemoFoundry request, since it sets up the studio and routes to the right skill. Not for general video editing or films with no product UI.
+license: Apache-2.0
+---
+
+# DemoFoundry
+
+Turns one product into a video asset you keep producing from. The **product kit** (`demofoundry/kit/`) is built once: what the product is for and its selling points (`kit/PRODUCT.md`), the UI as code components, and the product's **series** (`kit/series.py`): look, framing rules, opening, closing. After that, **each selling point is one episode** that only writes what is new. A changed product means changing code, not recording again.
+
+Pictures are computed, not tuned: every component's box is known, so shots are framed to be centred, readable and uncropped, and every event hangs on a word of the narration.
+
+**Read the worked example before building anything:** `examples/orchard/` next to this file is a whole kit for a made-up project tracker (its understanding in `kit/PRODUCT.md`, components, series) and two finished episodes on it, one per selling point. Copy its patterns, not its look: every product gets its own.
+
+This skill is the only entry point. The user should not need to know that `demofoundry-kit`, `demofoundry-episode` and `demofoundry-audio` exist.
+
+## Run the engine
+
+The engine sits beside this file. Find it at `.claude/skills/demofoundry/engine` or `.agents/skills/demofoundry/engine` in the product repo, and use whichever exists:
+
+```bash
+uv run --locked --project <skills>/demofoundry/engine demofoundry <command>
+```
+
+Below, `df` stands for that prefix. Never run the engine with system `python3`.
+
+## Start here
+
+1. `df status`. If it reports no `demofoundry.json`, set up first (below).
+2. Route by what the user wants (table below). Do the work in that skill, in this same session.
+
+## Set up
+
+1. Take the product name from the user or the repo. Ask only if neither gives it.
+2. `df init --product "<name>"`. This creates `demofoundry/` and installs the upstream HyperFrames skills. The prefix it picks never changes, so say what it picked.
+3. `df doctor`. Required items that fail: fix them or tell the user the exact step. Optional items only limit which routes are open.
+4. Narration defaults to local Kokoro, which needs the engine's `local` extra (`uv run --locked --project <engine> --extra local demofoundry …`; see `demofoundry-audio`). If `doctor` shows it not downloaded, run `df tts setup` with that extra after saying it downloads about 354 MB. Users with their own audio, a voice API key or a paid HyperFrames plan (for HeyGen) can use that instead.
+5. **Understand the product before making anything.** Go to `demofoundry-kit`, Understand: ask for sources and capabilities, and write `kit/PRODUCT.md` with the selling points. The user assumes you already know their product. You do not, and a film made without knowing it shows the wrong steps in the wrong order.
+
+## Route
+
+| The user wants | Go to |
+| --- | --- |
+| A new tutorial from a recording, script or material | `demofoundry-episode`. First ask review or auto, unless they said. Default to review. If `df status` says the product is not understood, or `kit/PRODUCT.md` lacks this selling point, go to `demofoundry-kit`, Understand, first |
+| "What should we make?", which features to cover, a new feature in the product | `demofoundry-kit`, Understand: update the selling points |
+| "Just do it", "make it automatically" | `demofoundry-episode` in auto mode. Auto still starts from an understood selling point; one with no source stops and asks |
+| To continue, fix or give feedback on an episode | `demofoundry-episode` |
+| To publish a finished episode | `demofoundry-episode`, `publish` stage. Needs their acceptance first |
+| UI that looks wrong, or a Figma link, recording or screenshot to rebuild | `demofoundry-kit` |
+| The first episode of a product, or a change to the look, opening or closing of every film | `demofoundry-kit`, its series part |
+| A component the episode needs but the kit lacks | `demofoundry-kit`, then back to the episode |
+| The voice, its speed or a pronunciation; their own recording; music, its level or licence | `demofoundry-audio` |
+| Progress | `df status`, and answer in words |
+| Motion that only code can do: exploded view, 3D camera, UI assembly, state morph | `demofoundry-episode`, `visuals` stage |
+
+v1 makes narrated tutorials only. For operation demos with no voice, simulated UI screenshots or music-only motion films, say they are planned and not available yet.
+
+## Keep
+
+- One recording makes one episode, however long it is.
+- "The next tutorial" means the next selling point in `kit/PRODUCT.md` that has no episode yet.
+- Templates here are per product. Never reuse another product's intro, end card, cover or kit.
+- Engine bugs are reported to the user. Never patch files under the skills folder from a product repo.

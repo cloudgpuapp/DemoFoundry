@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>__LIB__ · gallery</title>
+<!-- The proof page gives each component explicit size and position, so it can never show a broken
+     default. Here components sit bare, as an episode uses them: a leaked opacity:0, hard-coded world
+     position or flex squash shows up at once. -->
+<script>
+var LIB_DIR  = '__LIB_DIR__';
+var LIB_FILES= __LIB_FILES__;
+var LIB_JS   = __LIB_JS__;
+(function(){var v=Date.now();
+  LIB_FILES.forEach(function(f){document.write('<link rel="stylesheet" href="'+LIB_DIR+f+'.css?v='+v+'">');});
+  LIB_JS.forEach(function(f){document.write('<script src="'+LIB_DIR+f+'?v='+v+'"><\/script>');});
+})();
+</script>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#08080a;color:#e8e8ef;
+    font:13px/1.6 -apple-system,"SF Pro Text",sans-serif}
+  header{padding:26px 30px 4px}
+  header h1{margin:0 0 6px;font-size:17px}
+  header p{margin:0;color:#75757f;font-size:12.5px;max-width:780px}
+  h2.sec{margin:34px 30px 12px;font-size:12px;font-weight:600;color:#6a6a76;
+    letter-spacing:.12em;text-transform:uppercase}
+  .stage{position:relative;margin:0 30px;height:520px;border-radius:14px;overflow:hidden;
+    border:1px solid #22222a;background:__STAGE_BG__}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;padding:0 30px}
+  .card{border:1px solid #22222a;border-radius:12px;overflow:hidden;background:#0d0d11}
+  .card>h3{margin:0;padding:10px 14px;font-size:12.5px;font-weight:600;background:#131319;
+    border-bottom:1px solid #22222a;display:flex;gap:8px;align-items:center}
+  .card>h3 .st{margin-left:auto;font-weight:400;font-size:11px}
+  .ok{color:#4ade80}.warn{color:#fbbf24}
+  .demo{position:relative;height:200px;overflow:hidden;background:__STAGE_BG__}
+  .meta{padding:9px 14px;font-size:11px;color:#75757f;
+    font-family:ui-monospace,SFMono-Regular,monospace;border-top:1px solid #1b1b22}
+  .tokens{display:flex;flex-wrap:wrap;gap:8px;padding:0 30px}
+  .tok{width:112px;border:1px solid #22222a;border-radius:9px;overflow:hidden}
+  .tok i{display:block;height:38px}
+  .tok span{display:block;padding:5px 8px;font-size:10.5px;color:#8a8a96;
+    font-family:ui-monospace,SFMono-Regular,monospace;line-height:1.35}
+  footer{padding:26px 30px 46px;color:#5a5a66;font-size:11.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>__LIB__ gallery</h1>
+  <p>Defaults only. Measured QC is on the <a href="__PROOF_PAGE__" style="color:#a78bfa">proof page</a>.</p>
+</header>
+
+<h2 class="sec">Working together</h2>
+<div class="stage" id="stage"></div>
+
+<h2 class="sec">Components</h2>
+<div class="grid" id="grid"></div>
+
+<h2 class="sec">Tokens</h2>
+<div class="tokens" id="tokens"></div>
+
+<footer id="todo"></footer>
+
+<script>
+/* ============ Fill in ============ */
+
+/* Compose components as the product does. Do not patch opacity or size here: anything
+   invisible, squashed or adrift is what this page exists to show. */
+var STAGE_HTML = '';
+
+/* One item per component. st = 'ok' | 'warn'; n = QC result; meta = key measurements */
+var ITEMS = [
+  // {t:'Card', st:'ok', n:'12 items, within 0.1px', meta:'w 491.18, radius 19', demo:'<div class="x-card">…</div>'},
+];
+
+/* Token names to show, from :root */
+var TOKENS = [ /* '--x-ground', '--x-surface', ... */ ];
+
+/* Not measured yet, or known problems */
+var TODO = '';
+
+/* ================================ */
+document.getElementById('stage').innerHTML = STAGE_HTML;
+document.getElementById('grid').innerHTML = ITEMS.map(function(it){
+  return '<div class="card"><h3>'+it.t+'<span class="st '+it.st+'">'+
+    (it.st==='ok'?'✅ ':'⚠️ ')+it.n+'</span></h3><div class="demo">'+it.demo+'</div>'+
+    '<div class="meta">'+it.meta+'</div></div>';
+}).join('');
+var cs=getComputedStyle(document.documentElement);
+document.getElementById('tokens').innerHTML = TOKENS.map(function(t){
+  var v=cs.getPropertyValue(t).trim();
+  return '<div class="tok"><i style="background:'+v+'"></i><span>'+t+'<br>'+v+'</span></div>';
+}).join('');
+document.getElementById('todo').textContent = TODO ? ('Not measured: '+TODO) : '';
+</script>
+</body>
+</html>

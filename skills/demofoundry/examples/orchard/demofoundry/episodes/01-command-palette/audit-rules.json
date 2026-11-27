@@ -1,0 +1,105 @@
+{
+  "holds": [
+    [
+      14.0,
+      16.0,
+      "typing: a character every 70 ms is a change the viewer follows, below the pixel threshold"
+    ],
+    [
+      20.1,
+      21.2,
+      "the landed card reads in its new column before the ring"
+    ],
+    [
+      22.8,
+      23.9,
+      "teammates' cursors have just appeared; the toast follows on 'land'"
+    ],
+    [
+      24.5,
+      27.5,
+      "the result holds a second, then the pull-back starts (series closing)"
+    ]
+  ],
+  "categories": {
+    "node": [
+      ".or-card:not(#ghost)"
+    ],
+    "sheet": [
+      ".or-pal"
+    ],
+    "toast": [
+      "#toast"
+    ],
+    "keys": [
+      ".es-keys"
+    ],
+    "pin": [
+      ".es-pin"
+    ],
+    "ghost": [
+      "#ghost"
+    ]
+  },
+  "allow": [
+    [
+      "node",
+      "sheet"
+    ],
+    [
+      "node",
+      "pin"
+    ],
+    [
+      "node",
+      "ghost"
+    ],
+    [
+      "keys",
+      "node"
+    ]
+  ],
+  "skip": [
+    [
+      0,
+      3.5,
+      "opening: the board assembles in 3D, boxes overlap by nature"
+    ],
+    [
+      27.0,
+      32.8,
+      "closing pull-back in 3D"
+    ]
+  ],
+  "peripheral": [],
+  "subjects": [
+    [
+      13.8,
+      16.9,
+      [
+        "pal"
+      ]
+    ],
+    [
+      18.6,
+      26.4,
+      [
+        "w-colbg1",
+        "w-colbg2"
+      ]
+    ]
+  ],
+  "min_area": 300,
+  "off_centre": [
+    [
+      15.9,
+      16.9,
+      "the palette keeps its top edge when the list narrows to two rows, as the product does"
+    ],
+    [
+      18.6,
+      26.4,
+      "the shot keeps room on the right for teammates' cursors beside the landed card"
+    ]
+  ]
+}

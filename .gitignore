@@ -1,0 +1,30 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+renders/
+.hyperframes/
+.DS_Store
+.env
+
+# Episode build artefacts (regenerated from the kit / voice pipeline)
+**/episodes/*/assets/kit/
+**/voice/_takes/
+tests/fixtures/**/voice/final/clips/*.wav
+*.egg-info/
+
+# Local P3 runs and model downloads
+.tmp/
+
+# Render scratch kept inside each episode
+**/_build/runtime-state/
+**/formats/*/assets/kit/
+**/formats/*/voice/
+**/assets/sfx/
+**/formats/*/assets/media/
+
+# Published media is rebuilt from the film; keep only the agent-written files
+**/publish/*.mp4
+**/publish/*.gif
+**/publish/*.srt
+**/publish/manifest.json

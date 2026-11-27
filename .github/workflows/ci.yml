@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly against HyperFrames latest: the engine always follows upstream, so this
+    # catches an upstream change before a user's render does.
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      ENGINE: skills/demofoundry/engine
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v7
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install ffmpeg (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ffmpeg
+
+      - name: Install ffmpeg (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg --no-progress -y
+
+      - name: HyperFrames version under test
+        shell: bash
+        run: npx --yes hyperframes@latest --version
+
+      # Runs first: the first hyperframes check downloads headless Chrome and puppeteer-core,
+      # which the browser tests below need.
+      - name: Orchard regenerates and passes hyperframes check
+        shell: bash
+        run: |
+          set -euo pipefail
+          engine="$GITHUB_WORKSPACE/$ENGINE"
+          work="$RUNNER_TEMP/orchard"
+          cp -R skills/demofoundry/examples/orchard "$work"
+          cd "$work"
+          for ep in demofoundry/episodes/*/; do
+            ep="${ep%/}"
+            echo "::group::$ep"
+            uv run --locked --project "$engine" demofoundry gen "$ep"
+            uv run --locked --project "$engine" demofoundry check "$ep"
+            echo "::endgroup::"
+          done
+
+      - name: Unit tests, Jot and Orchard byte regression, Jot hyperframes check
+        env:
+          DF_HF_CHECK: "1"
+        run: uv run --locked --project ${{ env.ENGINE }} python -m unittest discover -s tests -v
+
+  skills:
+    name: Skill metadata
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: gh skill publish --dry-run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh --version
+          gh skill --help > /dev/null || { echo "::error::this runner's gh has no 'skill' command"; exit 1; }
+          gh skill publish --dry-run

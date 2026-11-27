@@ -1,0 +1,58 @@
+# Motion
+
+Read upstream `hyperframes/references/motion.md` for motion craft in general: eases by role, timing, holds, transitions with a cause, and defaults that look generated. This file adds the rules particular to product tutorials. Parameters for numbered techniques are in [techniques.md](techniques.md).
+
+## Rules
+
+- **One current.** Every ordinary seam moves the same way (default: left). Other directions mean something: up is a reveal, Z forward goes deeper into the same thought, Z backward is an arrival.
+- **Exit decides entry.** Same axis, same direction, matched speed, cut mid-motion on both sides. On Z, the sign of the scale change must match.
+- **Carry the eye.** A cursor mid-path, a node that docks, a frame that flies into its slot. Never crossfade between scenes.
+- **The click causes the next thing, on the same frame.** A menu opens, typing starts, a node appears.
+- **No idle motion.** No breathing, floating or pulsing loops. Every stretch is owned by one of five routes:
+  - staged reveals
+  - a camera with intent
+  - the product UI acting
+  - an animated sequence
+  - a cursor-led action
+
+  Pause at any second, and something meaningful is mid-flight. If not, fix the script, not the motion.
+- **Stillness before the payoff:** 0.3–0.75 s between the action and its result.
+- **Transitions with a cause, named in the series.** Every change of view is caused by something on screen: a click opens a sheet and the camera follows it, the narration names the next place and the camera travels there, a result is carried into the next view. The series defines three to five of them once, with fixed durations and eases (Orchard's `go_to`, `open_over`, `close_back`, `lean_in`, plus opening and closing), and episodes call those instead of writing camera moves with their own timings. No crossfade between scenes; hard cuts at most a third of scene changes. ③ is the default boundary between separate scenes.
+- **Similar things share one ease and duration.** No bounce or elastic on UI.
+
+## Premium, the way that worked
+
+When asked for a more premium feel, these were accepted:
+
+- the showcase output flies into its canvas node (FLIP), bridging the opening into the tutorial
+- light dots flow along wires into the target while it generates (`scene.pulses`)
+- a soft glow in the result's dominant colour behind the node as the result lands (`scene.halo`, `scene.dominant_rgb`)
+- very slow background light and fixed-seed film grain, at low strength
+
+These were rejected: a tilted 2.5D platform under operation segments, side-rotating results, glass highlights on cards, and a WebGL denoise reveal. Big moves go to a few highlight moments only.
+
+## Where 3D goes
+
+3D is kept for four jobs only: the opening assembly, an exploded view that explains structure, a transition that travels between steps, and the closing pull-back to the whole product. Every shot where the cursor works or the viewer reads the UI is frontal. HyperFrames' own launch rules say never tilt product UI in 3D; these four are the exceptions, because in them the viewer is not reading.
+
+## Signature motion
+
+Four motions do what a recording cannot. They are the film's highlights, each with one job. Their eases and durations are fixed parameters; the agent decides only when to use them. Kit components carry `data-depth` so they can come apart.
+
+| Motion | Job | Rules |
+| --- | --- | --- |
+| Exploded view | Explain structure | Lift layers apart on Z by `data-depth`, oblique from above, so no layer covers another. The layer being named is lit and labelled with a leader line, the others dim. Then close back into the flat UI. |
+| 3D camera | Transition between steps | Travel through the space with fast, large moves: depth reads from parallax, not from tilt angle alone. Land frontal before the cursor works. |
+| UI assembly | Open the film | Real components of the product fly in and lock together. End on the first shot of the episode, so there is no cut. |
+| State morph | Show a state change, or before and after a redesign | The same component morphs from one state to the other. Use the real final state, never an invented one. |
+
+Rules for all four:
+
+- Build from the product's real components.
+- Map each spatial move to one narrated idea, and stop when still.
+- Move between space and flat UI by flattening or lifting, never a hard cut.
+- Keep the subject readable: large words lying on the plane can carry an empty centre.
+
+Learned on an earlier tutorial series: a tilted platform under cursor operations and side-rotating results were rejected, and tilted views read less clearly than flat ones when small controls had to be read. Hence the rule that cursor operations stay frontal.
+
+Set the parameters per product the first time, and keep them. Show the user a short sample before the first film uses them.

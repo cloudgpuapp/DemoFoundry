@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Motion cards ①–⑦</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<link rel="stylesheet" href="beat.css">
+<style>
+
+  .lyr  { position:absolute; inset:0; display:grid; place-items:center; }
+  .hl   { font:700 104px/1.1 Inter, -apple-system, sans-serif; color:#f2f2f6;
+          letter-spacing:-.025em; text-align:center; white-space:nowrap; }
+  .hl.dim { color:#8f8fa0; }
+
+  /* full-bleed grounds, so a scene boundary reads as a boundary */
+  .scn  { position:absolute; inset:0; display:grid; place-items:center; }
+  .scn.a { background:radial-gradient(62% 68% at 50% 46%,rgba(139,92,246,.13),transparent 72%),#0d0d12; }
+  .scn.b { background:radial-gradient(62% 68% at 50% 46%,rgba(139,92,246,.30),transparent 72%),#141020; }
+
+  .row  { display:flex; gap:26px; justify-content:center; align-items:baseline;
+          font:700 104px/1.1 Inter, sans-serif; color:#f2f2f6; letter-spacing:-.025em; }
+  .row span { display:inline-block; will-change:transform; }
+
+  /* §7 subject: a composed group that has to make room */
+  .stack { position:absolute; left:430px; top:330px; display:flex; gap:34px; }
+  .card  { width:330px; height:420px; border:1px solid #34343e; border-radius:26px;
+           background:#18181f; box-shadow:0 28px 80px rgba(0,0,0,.6); }
+  .card.new { border-color:#8b5cf6; background:#1b1530;
+              box-shadow:0 0 44px rgba(124,58,237,.34),0 28px 80px rgba(0,0,0,.6); opacity:0; }
+</style>
+</head>
+<body>
+<script src="beat.js"></script>
+<script>
+/* Motion cards ①–⑦, each built from the numbers in references/techniques.md and looped
+   side by side on one clock. Watch once, then talk in numbers: "use ③ here, ② to close".
+   The line under each label is the parameter set; copy it into the generator unchanged. */
+
+var T0 = 0.6;                                  // hold 0.6 s → action → hold, so both states read
+var HL = function (t, cls) { return '<div class="lyr ' + (cls || '') + '"><div class="hl">' + t + '</div></div>'; };
+var words = function (arr, cls) {
+  return '<div class="lyr"><div class="row ' + (cls || '') + '">' +
+    arr.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div></div>';
+};
+
+var BUILD = {
+
+  /* ① Zoom-Through: Z forward, everything grows; hard cut at peak blur, never two texts at once */
+  'zoom-through': function (stage) {
+    stage.innerHTML = HL('Nodes') + HL('Connectors');
+    var a = stage.children[0], b = stage.children[1];
+    gsap.set(b, { opacity: 0 });
+    var tl = gsap.timeline({ paused: true });
+    tl.to(a, { scale: 1.2, duration: .2, ease: 'power3.in' }, T0)
+      .to(a, { filter: 'blur(10px)', duration: .2, ease: 'power3.in' }, T0)
+      .to(a, { opacity: .15, duration: .2, ease: 'none' }, T0)   // own linear tween: power3 holds opacity too long
+      .set(a, { opacity: 0 }, T0 + .2)
+      .set(b, { scale: .75, filter: 'blur(10px)', opacity: .15 }, T0 + .2)
+      .to(b, { scale: 1, duration: .5, ease: 'expo.out' }, T0 + .2)
+      .to(b, { filter: 'blur(0px)', duration: .5, ease: 'expo.out' }, T0 + .2)
+      .to(b, { opacity: 1, duration: .5, ease: 'expo.out' }, T0 + .2);
+    return tl;
+  },
+
+  /* ② Inverse Zoom-Through: the pull-back mirror; out recedes, in arrives oversized and retracts. Arrival and payoff beats only */
+  'inverse-zoom': function (stage) {
+    stage.innerHTML = HL('from a prompt') + HL('the finished shot');
+    var a = stage.children[0], b = stage.children[1];
+    gsap.set(b, { opacity: 0 });
+    var tl = gsap.timeline({ paused: true });
+    tl.to(a, { scale: .8, duration: .2, ease: 'power3.in' }, T0)
+      .to(a, { filter: 'blur(10px)', duration: .2, ease: 'power3.in' }, T0)
+      .to(a, { opacity: .15, duration: .2, ease: 'none' }, T0)
+      .set(a, { opacity: 0 }, T0 + .2)
+      .set(b, { scale: 1.25, filter: 'blur(10px)', opacity: .15 }, T0 + .2)
+      .to(b, { scale: 1, duration: .5, ease: 'expo.out' }, T0 + .2)
+      .to(b, { filter: 'blur(0px)', duration: .5, ease: 'expo.out' }, T0 + .2)
+      .to(b, { opacity: 1, duration: .5, ease: 'expo.out' }, T0 + .2);
+    return tl;
+  },
+
+  /* ③ Cut the Curve: the default scene boundary. Partial travel ±230px (12% of frame), mirrored power4 for matched speed */
+  'cut-the-curve': function (stage) {
+    stage.innerHTML =
+      '<div class="scn a"><div class="hl">Group what belongs together</div></div>' +
+      '<div class="scn b"><div class="hl">AutoLayout puts it in order</div></div>';
+    var a = stage.children[0], b = stage.children[1];
+    gsap.set(b, { x: 230, opacity: 0 });
+    var tl = gsap.timeline({ paused: true });
+    tl.to(a, { x: -230, duration: .34, ease: 'power4.in' }, T0)
+      /* Known gap in the source numbers: the fade should end at 25–30% of the travel, but 0.18s
+         under power4.in over 0.34s is only 5% of it (measured -11px of -230px). Use 0.24 to land
+         on 25%. The literal value is kept here; judge by eye. */
+      .to(a, { opacity: 0, duration: .18, ease: 'none' }, T0)
+      .set(b, { opacity: .35 }, T0 + .34)                          // ignite mid-path; 0→1 pops
+      .to(b, { x: 0, duration: .30, ease: 'power4.out' }, T0 + .34)
+      .to(b, { opacity: 1, duration: .30, ease: 'none' }, T0 + .34);
+    return tl;
+  },
+
+  /* ④ Waterfall Cut: ③ at word level. Words peel out in reading order; incoming words catch up mid-air */
+  'waterfall-cut': function (stage) {
+    stage.innerHTML =
+      words(['Everything', 'starts', 'with', 'nodes'], 'out') +
+      words(['Connectors', 'link', 'them', 'together'], 'in');
+    var out = stage.querySelectorAll('.row.out span');
+    var inn = stage.querySelectorAll('.row.in span');
+    gsap.set(inn, { x: 230, opacity: 0 });                         // preset at build: immediateRender:false alone leaks resting words
+    var tl = gsap.timeline({ paused: true });
+    out.forEach(function (w, i) {
+      var t = T0 + i * .022;                                       // the line peels, not a block slide
+      tl.to(w, { x: -230, duration: .34, ease: 'power4.in' }, t)
+        .to(w, { opacity: 0, duration: .18, ease: 'none' }, t);
+    });
+    var t = T0 + .34, gap = .05;
+    inn.forEach(function (w) {
+      tl.set(w, { opacity: .35 }, t)
+        .to(w, { x: 0, duration: .30, ease: 'power4.out' }, t)
+        .to(w, { opacity: 1, duration: .30, ease: 'none' }, t);
+      t += gap; gap *= .84;                                        // shrinking gaps = an accelerating wave
+    });
+    return tl;
+  },
+
+  /* ⑤ Rack-Focus Blur-Cut: the one cut meant to be seen. A defocus spike hides a one-frame swap, like a manual focus pull */
+  'rack-focus': function (stage) {
+    stage.innerHTML = '<div class="lyr"><div class="hl">Generating motion</div></div>' +
+                      '<div class="lyr"><div class="hl">Ready</div></div>';
+    var wrap = document.createElement('div');                      // blur the wrapper, never the children
+    wrap.style.cssText = 'position:absolute;inset:0';
+    wrap.appendChild(stage.children[0]); wrap.appendChild(stage.children[0]);
+    stage.appendChild(wrap);
+    var a = wrap.children[0], b = wrap.children[1];
+    gsap.set(b, { opacity: 0 });                                   // outgoing side stays opaque: the blur hides the cut, not a fade
+    var tl = gsap.timeline({ paused: true });
+    tl.to(wrap, { filter: 'blur(10px)', duration: .22, ease: 'power2.in' }, T0)
+      .to(wrap, { scale: 1.06, x: -20, duration: .22, ease: 'power2.in' }, T0)  // lens breathing sells it as optics
+      .set(a, { opacity: 0 }, T0 + .22)                            // cut at peak blur; cutting on the way up shows
+      .set(b, { opacity: 1 }, T0 + .22)
+      .to(wrap, { filter: 'blur(0px)', duration: .28, ease: 'power2.out' }, T0 + .22)
+      .to(wrap, { scale: 1, x: -40, duration: .28, ease: 'power2.out' }, T0 + .22);
+    return tl;
+  },
+
+  /* ⑥ Waterfall Entry: an arrival, not a seam. Whips up from below, binary opacity; heavy words travel further, light ones snap */
+  'waterfall-entry': function (stage) {
+    stage.innerHTML = words(['Your', 'infinite', 'work', 'space'], 'entry');
+    var w = stage.querySelectorAll('.row.entry span');
+    var weight = [                                                 // offset and duration by weight
+      { y: 70, d: .18 },   // anchor
+      { y: 46, d: .15 },   // normal
+      { y: 60, d: .17 },   // last word in fragments travels further, stretching the climax
+      { y: 78, d: .19 }
+    ];
+    gsap.set(w, { opacity: 0 });
+    var tl = gsap.timeline({ paused: true }), t = T0, gap = .10;
+    w.forEach(function (el, i) {
+      var k = weight[i];
+      tl.set(el, { opacity: 1 }, t)                                // binary, never a fade: a fade fights the snap
+        .fromTo(el, { y: k.y }, { y: 0, duration: k.d, ease: 'power4.out' }, t);
+      t += gap; gap *= .82;                                        // overlap, not a queue; gaps tighten, the last one snaps
+    });
+    return tl;
+  },
+
+  /* ⑦ Nudge Curve: group slide. No single ease makes it; chain three tweens: slow, fast, slow */
+  'nudge-curve': function (stage) {
+    stage.innerHTML = '<div class="stack"><div class="card"></div><div class="card"></div>' +
+                      '<div class="card new"></div></div>';
+    var g = stage.querySelector('.stack'), fresh = stage.querySelector('.card.new');
+    var D = 420;                                                   // total travel
+    var tl = gsap.timeline({ paused: true });
+    tl.to(g, { x: -D * .10, duration: .220, ease: 'power3.in' }, T0)          // 10% distance / 20% time: intent only
+      .to(g, { x: -D * .75, duration: .198, ease: 'none' }, T0 + .220)        // 65% distance / 18% time: linear burst
+      .set(fresh, { opacity: 1 }, T0 + .26)                                   // new content appears inside the burst, masked by speed
+      .to(g, { x: -D, duration: .682, ease: 'power4.out' }, T0 + .418);       // 25% distance / 62% time: tail ≥ 3× the ramp
+    return tl;
+  }
+};
+
+Beat.grid({
+  name: 'Motion cards ①–⑦',
+  duration: 2.6,
+  cols: 2,
+  variants: [
+    { id:'zoom-through',    label:'① Zoom-Through',      spec:'Z+ 1→1.2 ⇢ 0.75→1 · blur 10px · power3.in→expo.out · 0.20+0.50s · deeper into the same thought' },
+    { id:'inverse-zoom',    label:'② Inverse Zoom',  spec:'Z− 1→0.8 ⇢ 1.25→1 · blur 10px · 30/70 · arrival and payoff beats only' },
+    { id:'cut-the-curve',   label:'③ Cut the Curve',   spec:'X ±230px (12% of frame) · power4.in→power4.out · 0.34/0.30s · default for every scene boundary' },
+    { id:'waterfall-cut',   label:'④ Waterfall Cut',   spec:'per word · exit stagger 0.022s · entry gap 0.05×0.84 decay · ignition opacity 0.35' },
+    { id:'rack-focus',      label:'⑤ Rack-Focus',      spec:'hard cut at 10px blur peak · power2.in/out · scale 1.06 breathing · at most once per 8s' },
+    { id:'waterfall-entry', label:'⑥ Waterfall Entry', spec:'Y from below · binary opacity (set) · offset by weight 46–78px · gaps ×0.82 · title cards, segment openers' },
+    { id:'nudge-curve',     label:'⑦ Nudge Curve',       spec:'distance 10/65/25 · time 20/18/62 · power3.in→linear→power4.out · tail ≥ 3× ramp' }
+  ],
+  build: function (stage, v) { return BUILD[v.id](stage); }
+});
+</script>
+</body>
+</html>

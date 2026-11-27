@@ -1,0 +1,67 @@
+# Components
+
+## Drawn content in a canvas product
+
+Everything the film shows is rebuilt as components, so it stays programmable: states the recording never reached, a product change regenerated instead of recaptured. Screenshots are evidence, never the picture.
+
+One kind of content is the exception in how it is rebuilt, not in being rebuilt: what a canvas product draws (shapes, strokes, diagrams, maps). Never imitate the product's renderer by hand; a redrawn hand-drawn stroke or a guessed arrowhead is where a film stops looking like the product. Take the product's own vector export for each state ("Copy as SVG", export to SVG) and put that SVG in the component; animate between states (reveal, crossfade, mask, moving whole elements) rather than drawing in its style. The SVG is still code: elements can be moved, recoloured and revealed.
+
+A rebuilt part is done only when `df compare` shows it beside the product in the same state and nobody can tell them apart at film size.
+
+## From Figma recreation or product source
+
+Keep the values. Put the CSS under one scope with `df kit scope <in.css> kit/css/<lib>.css --scope .<prefix>-<lib>`, drop the JS, turn interaction into classes, and write the markup into `ui.py`. Keep node ids in comments as sources. Scale with a wrapper `transform: scale()`, not rewritten values.
+
+## CSS
+
+- Class names carry the kit prefix; selectors are scoped.
+- Unit: 1x logical px. Only screenshot-built components use the `--<prefix>-u` scale contract: `calc(<value>px * var(--<prefix>-u))`, radii and border widths too.
+- Borders: `outline` with negative `outline-offset`, drawn inside the box. Flex children: `flex: 0 0 auto`. Letter spacing in `em`.
+- Values that differ by type sit under a type class, never as a global default.
+- Beside each constant give the value and source. Mark measurements from a recording "approximate", and deliberate changes "deliberate, not measured".
+- Colours live in `theme/tokens.css` with their sample source. Merge colours of one meaning within 3/255.
+- Strip `left`, `top`, `width`, `height` and `opacity: 0` when lifting styles from a scene.
+- Fonts: confirm the component really uses the product font. Redistributable fonts go in `theme/fonts/`; otherwise gitignore them and say how to get them.
+
+- Icons: use the product's own SVG when you have source or Figma. From a recording alone, crop each icon from a sharp frame into `kit/icons/` and say so in the evidence. Never draw a stand-in glyph and call it rebuilt.
+
+## `ui.py`
+
+One Python function per component: arguments in, HTML out.
+
+- Child ids are `<instance id>-<part>`. The timeline finds elements by id.
+- Computation stays here: list height from rows, slider position from value, layered states switched with `tl.set`.
+- When covering other elements is real product behaviour (menus, popovers), add `data-layout-ignore` in the function.
+- The docstring names the evidence and second, child ids and states.
+
+## Anchors
+
+An anchor is a named point on a component: a button centre, a menu row, a wire end. Cursors, wires and highlights attach to anchors.
+
+Keep them in `ui.py` beside the component, relative to its top-left, in 1x px. Comment the derivation ("padding 4 + Edit 70 + gap 4 + menu key 60"), not only the result. Anchors are checked in proof with `ANCHOR()`.
+
+## Depth
+
+Exploded views and 3D camera moves need to know what sits on what. A flat rebuild cannot be pulled apart, so mark depth as you build.
+
+Put `data-depth="<n>"` on each separable part. Keep the numbers few and stable across the product:
+
+| Depth | Part |
+| --- | --- |
+| 0 | App ground, canvas |
+| 1 | Main surfaces: panels, sidebars, cards |
+| 2 | Content on those surfaces |
+| 3 | Controls: buttons, inputs |
+| 4 | Floating: menus, popovers, toasts |
+
+A recording does not show the real structure, so this is a sensible reading of it, not a measurement. It must not change how the component looks at rest.
+
+## Lifting markup from the product's DOM
+
+Markup copied from the running product brings things a film must not carry:
+
+- Screen-reader-only text (headings and labels hidden with a `sr-only` / visually-hidden class): drop it. Checks read it as text on screen.
+- Font families the shot never shows (fallbacks, other scripts, a code font): drop them from the kit's CSS, or `df check` fails on fonts it cannot load.
+- Viewport media queries: the proof page and the film are wider than a laptop. Keep only the rules for the viewport you captured at.
+- Product JS hooks (`data-*` state, event attributes): drop them; state is a class the timeline sets.
+
