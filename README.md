@@ -8,7 +8,7 @@
   <img src=".github/assets/orchard-command-palette.gif" alt="Orchard, episode 1: moving a card with the command palette" width="720">
 </p>
 
-<p align="center"><sub>Episode 1 of the Orchard example (33 s). Every pixel is generated from code: no screen recording, no video editor. <a href="#">Watch the full film with sound</a>.</sub></p>
+<p align="center"><sub>Episode 1 of the Orchard example (33 s). Every pixel is generated from code: no screen recording, no video editor. <a href="https://github.com/Shuqin4712/DemoFoundry/releases/tag/v0.1.0">Watch the full film with sound</a>.</sub></p>
 
 ## Why not just record the screen?
 
