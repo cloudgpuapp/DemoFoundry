@@ -2,6 +2,7 @@
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -14,9 +15,26 @@ sys.path.insert(0, ENGINE)
 from demofoundry import doctor, init  # noqa: E402
 
 
-def run(*args, cwd):
+def run(*args, cwd, timeout=None):
     env = {**os.environ, 'PYTHONPATH': ENGINE, 'PYTHONIOENCODING': 'utf-8'}
-    return subprocess.run([sys.executable, '-m', 'demofoundry', *args], cwd=cwd, env=env, capture_output=True, text=True, encoding='utf-8')
+    return subprocess.run([sys.executable, '-m', 'demofoundry', *args], cwd=cwd, env=env, capture_output=True, text=True, encoding='utf-8', timeout=timeout)
+
+
+class Serve(unittest.TestCase):
+    def test_explains_occupied_port_without_traceback(self):
+        with tempfile.TemporaryDirectory() as root, socket.socket() as listener:
+            if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+                listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            listener.bind(('127.0.0.1', 0))
+            listener.listen()
+            port = listener.getsockname()[1]
+            result = run('serve', str(port), cwd=root, timeout=5)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f'Port {port} is already in use', result.stderr)
+        self.assertIn('df serve', result.stderr)
+        self.assertNotIn('Traceback', result.stderr)
+        self.assertEqual(result.stdout, '')
 
 
 class Studio(unittest.TestCase):

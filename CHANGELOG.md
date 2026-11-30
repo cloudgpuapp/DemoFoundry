@@ -4,6 +4,10 @@ All notable changes to DemoFoundry are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+
+- `df serve` reports an occupied port and suggests selecting another port.
+
 ## [0.1.0] - 2026-11-28
 
 First public release.
